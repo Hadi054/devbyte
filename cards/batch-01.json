@@ -29,7 +29,7 @@
    "unit": "bits",
    "type": "hook",
    "title": "Store a photo using only light switches",
-   "body": "Imagine your only tool is a wall of billions of light switches. Each one is on or off, nothing else.\n\nWith just that, you need to store a selfie, a song, a WhatsApp message and your bank balance, and read them back perfectly years later.\n\nEvery computer ever built solves exactly this problem. Here's how.",
+   "body": "Imagine your only tool is a huge wall of light switches. Each switch is either on or off. Nothing in between, no dimmers.\n\nWith only that wall, you have to store a selfie, a song, a WhatsApp message and your bank balance, then read each one back years later, perfectly.\n\nThis isn't a puzzle; it's literally how your phone works. A single 3 MB photo is stored as about **24 million** on/off switches. The next few cards show how a pattern of switches can mean a number, a letter or a colour.",
    "takeaway": "Computers store everything using only switches that are on or off."
   },
   {
@@ -37,7 +37,7 @@
    "unit": "bits",
    "type": "concept",
    "title": "Why not 10 positions per switch?",
-   "body": "We count in tens, so the obvious design is a switch with 10 positions, one per digit. Early machines like ENIAC did count in decimal.\n\nThe trouble is telling 10 nearby voltage levels apart when circuits heat up and electrical noise nudges every signal. Is that a 6 or a 7?\n\nOn vs off has no such problem: the two states are so far apart that noise can't blur them.",
+   "body": "We count in tens, so why not build a switch with 10 positions, one per digit? Early computers like ENIAC (1945) did work in decimal.\n\nHere's the problem. Inside a chip, a “switch” is really a voltage on a wire, say anywhere from 0 to 1 volt.\n\n- **With 10 levels**, each digit gets a narrow band of 0.1 V. A wire meant to read 0.65 V (a 6) only has to drift by 0.06 V from heat or interference to read 0.71 V, which is a 7. Your number silently changed.\n- **With 2 levels**, everything below 0.5 V is 0 and everything above is 1. A wire meant to be 0.9 V can drift by almost half a volt and still read as 1.\n\nTwo states waste some of the wire's range, but they're almost impossible to misread. That reliability is worth more than packing in digits.",
    "takeaway": "Two states are used because they're far apart and survive electrical noise; 10 levels would blur.",
    "recall": {
     "q": "Why do computers use 2 states instead of 10?",
@@ -50,21 +50,35 @@
    "unit": "bits",
    "type": "concept",
    "title": "One switch = one bit",
-   "body": "A single on/off value is a **bit**, written `0` or `1`.\n\nOne bit can only answer a yes/no question: is the light on, is the user logged in. To store anything richer, you line bits up, and each extra bit doubles how many different patterns you can make.",
-   "takeaway": "A bit is one 0-or-1 value; lining up bits multiplies the patterns you can store.",
+   "body": "A single on/off value is called a **bit** (short for binary digit), written `0` or `1`.\n\nOne bit can only answer one yes/no question: is dark mode on? Is the user logged in?\n\nTo store more, you line bits up. Each bit you add **doubles** the number of patterns:\n\n- 1 bit: `0`, `1` → 2 patterns\n- 2 bits: `00`, `01`, `10`, `11` → 4 patterns\n- 3 bits: `000` … `111` → 8 patterns\n\nWhy double? The new bit can be 0 or 1, and either way all the old patterns still work after it. Two copies of the old list.\n\nExample: a traffic light has 3 states, so 2 bits are enough: `00` red, `01` amber, `10` green, with `11` spare.",
+   "takeaway": "A bit is one 0-or-1 value; each extra bit doubles the number of patterns you can store.",
+   "recall": {
+    "q": "How many different patterns can 3 bits make, and why?",
+    "a": "8. Each added bit doubles the patterns: 2 → 4 → 8."
+   },
    "source": "Node.js course · Understanding Binary Numbers"
   },
   {
    "id": "b1-bits-04",
    "unit": "bits",
    "type": "concept",
-   "title": "Binary: place value with 2s",
-   "body": "In decimal, places are worth 1, 10, 100… In **binary** they're worth 1, 2, 4, 8, 16…, doubling each time.\n\nTo read a binary number, add up the places that hold a 1. Leading zeros change nothing, just like 007 is still 7.",
-   "code": "  1   0   1   1\n  8 + 0 + 2 + 1  = 11",
-   "takeaway": "In binary each place is worth double the one to its right; add the places that hold 1.",
+   "title": "Counting in binary",
+   "body": "Think about how decimal counting works. You go 0 to 9, run out of digits, write a 0 and **carry** 1 into the next place: 10.\n\nBinary is the same, except you run out of digits after 1. So you carry much sooner:\n\nEach time a place fills up, it carries into the next. That's why binary places are worth 1, 2, 4, 8, 16… Each place holds exactly what the place to its right can count up to, plus one.\n\nDecimal places are powers of 10 (1, 10, 100). Binary places are powers of 2 (1, 2, 4, 8).",
+   "code": "decimal  binary\n   0       0\n   1       1\n   2      10   ← ran out of digits, carry\n   3      11\n   4     100   ← carry twice\n   5     101\n   6     110\n   7     111\n   8    1000",
+   "takeaway": "Binary counts like decimal but carries after 1, so its places are worth 1, 2, 4, 8, 16…",
+   "source": "Node.js course · Understanding Binary Numbers"
+  },
+  {
+   "id": "b1-bits-04b",
+   "unit": "bits",
+   "type": "concept",
+   "title": "Reading and writing binary",
+   "body": "**Reading:** write each place's value above the bits, then add the places that hold a 1.\n\n**Writing:** take the biggest place value that fits, subtract it, and repeat with what's left.\n\nTo write 13: 8 fits (5 left), 4 fits (1 left), 2 doesn't fit, 1 fits. So 13 is `1101`.\n\nLeading zeros change nothing, just like 007 is still 7. So `00001101` is also 13.",
+   "code": "Reading 1011:\n  8   4   2   1\n  1   0   1   1   →  8 + 2 + 1 = 11\n\nWriting 13:\n  13 − 8 = 5  →  5 − 4 = 1  →  1 − 1 = 0\n  8   4   2   1\n  1   1   0   1   →  1101",
+   "takeaway": "Read binary by adding the places that hold 1; write it by subtracting the biggest place that fits.",
    "recall": {
-    "q": "What is 1011 in decimal?",
-    "a": "11: the 8, 2 and 1 places hold a 1."
+    "q": "What is 1011 in decimal, and 6 in binary?",
+    "a": "1011 = 8 + 2 + 1 = 11. 6 = 4 + 2 = 110."
    },
    "important": true,
    "source": "Node.js course · Understanding Binary Numbers"
@@ -76,7 +90,7 @@
    "viz": "byte",
    "vizStart": 5,
    "title": "Flip the bits yourself",
-   "body": "Eight bits make a **byte**. Tap the boxes to switch bits on and off and watch the number change.\n\nTry making 13, then 255 with every bit on.",
+   "body": "Computers group bits in eights. A group of 8 bits is a **byte**, and it's the smallest piece of memory that has its own address.\n\n8 bits give 2⁸ = 256 patterns, so a byte holds 0 to 255. That's enough for one English letter, or the brightness of one colour in a pixel. It's also why sizes are counted in bytes: a 2 KB text file is about 2,000 bytes.\n\nTap the boxes below to switch bits on and off. Try to make 13, then 255 with every bit on, then 128 with only the top bit.",
    "takeaway": "A byte is 8 bits and holds values from 0 to 255."
   },
   {
@@ -92,22 +106,26 @@
     "1101"
    ],
    "answer": 1,
-   "explain": "The 1s sit in the 8, 4 and 1 places: 8 + 4 + 1 = **13**."
+   "explain": "Ignore the leading zeros. The 1s sit in the 8, 4 and 1 places: 8 + 4 + 1 = **13**. (“1101” is the same number written in binary, not its decimal value.)"
   },
   {
    "id": "b1-bits-07",
    "unit": "bits",
    "type": "hood",
    "title": "What a bit physically is",
-   "body": "The same 0/1 lives in very different hardware:\n\n- In the CPU: a transistor that's conducting or not\n- In RAM: a tiny capacitor that's charged or empty, refreshed many times a second or it forgets\n- In your phone's storage: electrons trapped in a flash cell, which keep data with the power off\n\nYour code never sees any of this. It only ever sees 0s and 1s.",
-   "takeaway": "Bits live as transistor states, capacitor charge or trapped electrons; code only sees the 0s and 1s."
+   "body": "“Switch” is a metaphor. In real hardware, the same 0 or 1 is stored in different ways depending on the job:\n\n- **In the CPU:** a transistor, a microscopic switch that either lets current through or blocks it. A modern phone chip has billions of them.\n- **In RAM:** a tiny capacitor that's charged (1) or empty (0). The charge leaks away, so the memory re-reads and rewrites every bit many times a second. That's why RAM forgets everything when the power goes off.\n- **In your phone's storage:** electrons trapped inside a flash memory cell. They stay put with no power, which is why your photos survive a dead battery.\n\nYour code never sees any of this. Swift, JavaScript and Node only ever see the 0s and 1s.",
+   "takeaway": "Bits live as transistor states, capacitor charge or trapped electrons; code only sees the 0s and 1s.",
+   "recall": {
+    "q": "Why does RAM lose its contents when the power goes off but flash storage doesn't?",
+    "a": "RAM stores bits as charge in capacitors that leak and must be constantly refreshed; flash traps electrons that stay put without power."
+   }
   },
   {
    "id": "b1-bits-08",
    "unit": "bits",
    "type": "concept",
    "title": "One byte, three meanings",
-   "body": "Take the byte `01000001`. What is it?\n\n- Read as a number, it's **65**\n- Read as text, it's the letter **A**\n- Read as part of a colour, it's a fairly dark red\n\nThe bits are identical in every case. Meaning comes only from the agreement about how to read them. Get the agreement wrong and you get garbage.",
+   "body": "Take the byte `01000001`. What is it? It depends entirely on who's reading:\n\n- **As a number**, it's 64 + 1 = **65**.\n- **As text**, it's the letter **A**. Long ago, programmers agreed on a table called ASCII that says 65 means A, 66 means B, 97 means a.\n- **As part of a colour**, it's how much red, green or blue a pixel has, on a 0 to 255 scale. 65 red is a dark, dim red.\n\nThe bits are identical in all three cases. Meaning comes only from the **agreement** about how to read them.\n\nYou've probably seen what happens when the agreement goes wrong: open a photo in a text editor and you get a screen of random symbols. A website that shows “cafÃ©” instead of “café” is the same mistake: the right bytes, read with the wrong text table.",
    "takeaway": "Bits have no meaning of their own; the agreed interpretation decides if they're a number, a letter or a colour.",
    "recall": {
     "q": "What decides whether a byte is a number, a letter or a colour?",
@@ -119,17 +137,18 @@
    "id": "b1-bits-09",
    "unit": "bits",
    "type": "bridge",
-   "title": "You've held raw bits before: `Data`",
-   "body": "In Clima, `URLSession` handed you a `Data` value, and in Todoey you saved `Data` with an encoder. `Data` is exactly this: a row of bytes with no meaning attached yet.\n\nThe meaning came only when `JSONDecoder` agreed to read those bytes as JSON text. Same bits, agreed interpretation.",
-   "takeaway": "Swift's Data is raw bytes; decoders give them meaning by agreeing how to read them.",
-   "source": "Revisit · iOS Networking (Clima), Local Data (Todoey)"
+   "title": "Raw bytes in your code: Buffer and Data",
+   "body": "Both of your languages have a type for “bytes whose meaning hasn't been decided yet”.\n\n**Node: `Buffer`.** Read a file without saying it's text, and Node hands you the raw bytes. You decide how to read them.\n\n**Swift: `Data`.** The iOS course's **Clima** app is a weather app: you type a city, it asks the OpenWeather server for the weather, and shows the temperature. The server's reply arrives as `Data`, a few hundred raw bytes. Those bytes happen to be JSON text, like `{\"name\":\"Dhaka\",\"main\":{\"temp\":24.3}}`. `JSONDecoder` applies the agreement “these bytes are JSON text” and fills in a Swift struct with the city name and temperature.\n\nSame idea both times: raw bytes first, meaning second.",
+   "code": "// Node: a file containing \"Hi\"\nconst buf = fs.readFileSync('hi.txt')\nbuf             // <Buffer 48 69>  (72 and 105 in hex)\nbuf.toString()  // 'Hi'  ← read as text\n\n// Swift (Clima)\nlet weather = try JSONDecoder().decode(WeatherData.self, from: data)",
+   "takeaway": "Node's Buffer and Swift's Data are raw bytes; you give them meaning by choosing how to read them.",
+   "source": "Node.js course · Buffers; iOS course · Clima (Networking and JSON)"
   },
   {
    "id": "b1-bits-10",
    "unit": "bits",
    "type": "concept",
    "title": "Next: how big can a number get?",
-   "body": "If meaning is just an agreement about bits, a new question appears: how many bits should a number get?\n\nGive it too few and it runs out of room. That has crashed rockets and broken YouTube. That's next.",
+   "body": "One byte stops at 255. That's fine for a letter but useless for counting YouTube views or storing a bank balance in paisa.\n\nThe fix seems easy: use more bytes. But how many? Every number in a program gets a fixed number of bits, decided in advance, and when a number outgrows them, strange things happen. That has crashed a rocket and forced YouTube to change its code. That's next.",
    "takeaway": "Choosing how many bits a number gets decides how big it can grow."
   },
   {
@@ -257,11 +276,11 @@
    "id": "b1-ovf-09",
    "unit": "overflow",
    "type": "bridge",
-   "title": "Your Dicee Int has 64 bits",
-   "body": "The random numbers in your Dicee app were Swift `Int`s. On an iPhone that's 64 bits, so `Int.max` is 9,223,372,036,854,775,807, which is 2⁶³ − 1.\n\nNext time you see a type's limit, you can work it out from its bit count instead of memorising it. And that raises the real question: how do we tell the compiler which box we want?",
+   "title": "Your Swift Int has 64 bits",
+   "body": "In the iOS course's **Dicee** app, you tapped a Roll button and two dice images changed at random. Behind it was a line like `Int.random(in: 0...5)`, choosing an index into an array of six dice pictures.\n\nThat `Int` gets 64 bits on an iPhone, so its biggest value is 2⁶³ − 1 = **9,223,372,036,854,775,807**. Dice will never get close, but now you can work out any type's limit from its bit count instead of memorising it.\n\nWhich raises the real question: how do we tell the language which size of box we want? That's what types are for.",
    "code": "print(MemoryLayout<Int>.size)  // 8 bytes = 64 bits\nprint(Int.max)                 // 9223372036854775807",
    "takeaway": "A type's limits follow from its bit width: 64-bit Int.max = 2⁶³ − 1.",
-   "source": "Revisit · iOS Swift basics (Dicee)"
+   "source": "iOS course · Dicee (Swift basics)"
   },
   {
    "id": "b1-ex-102",
@@ -757,7 +776,7 @@
    "unit": "types",
    "type": "concept",
    "title": "Storing data: variables and arrays",
-   "body": "In Dicee, you stored the six dice images in an array and picked one by index. A variable is a named box, and an array is a numbered row of boxes, starting at 0.\n\nThat's the same model as JavaScript, with one difference: a Swift array holds only one type, which the compiler enforces.",
+   "body": "In the **Dicee** app (tap Roll, two random dice appear), the six dice pictures were stored in an array, and a random number picked which one to show. A variable is a named box, and an array is a numbered row of boxes, starting at 0.\n\nThat's the same model as JavaScript, with one difference: a Swift array holds only one type, which the compiler enforces.",
    "code": "var diceImages = [\"DiceOne\", \"DiceTwo\", \"DiceThree\"]\nprint(diceImages[0])   // DiceOne",
    "takeaway": "Variables are named boxes; arrays are 0-indexed rows of one type of value.",
    "source": "iOS course · Storing Data using Variables and Arrays"
@@ -802,7 +821,7 @@
    "unit": "types",
    "type": "concept",
    "title": "Ranges and random numbers",
-   "body": "Swift has two range operators:\n\n- `1...6` is closed: 1 to 6 including 6\n- `0..<6` is half-open: 0 to 5, perfect for array indexes\n\nRandom values come straight from the type: `Int.random(in: 1...6)`. In Dicee you could also use `diceImages.randomElement()`, which, interestingly, returns an optional. You'll see why next concept.",
+   "body": "Swift has two range operators:\n\n- `1...6` is closed: 1 to 6 including 6\n- `0..<6` is half-open: 0 to 5, perfect for array indexes\n\nRandom values come straight from the type: `Int.random(in: 1...6)`. For the dice pictures in Dicee you could also use `diceImages.randomElement()`, which, interestingly, returns an optional. You'll see why next concept.",
    "code": "let roll = Int.random(in: 1...6)\nlet face = diceImages[Int.random(in: 0..<diceImages.count)]",
    "takeaway": "`a...b` includes b, `a..<b` stops before it; types offer `.random(in:)`.",
    "source": "iOS course · How to Randomise the Dice Images; Constants, the Range Operator and Randomisation"
@@ -822,7 +841,7 @@
    "unit": "types",
    "type": "concept",
    "title": "Loops: for-in and while",
-   "body": "Swift loops over anything it can walk through: ranges, arrays, dictionaries. There's no C-style `for (i = 0; i < n; i++)`.\n\n`while` repeats until a condition is false. In FlashChat's typing animation and the Fibonacci exercise you used both.",
+   "body": "Swift loops over anything it can walk through: ranges, arrays, dictionaries. There's no C-style `for (i = 0; i < n; i++)`.\n\n`while` repeats until a condition is false. Example: the iOS course's FlashChat app types its title one letter at a time with a for-in loop over the characters of “⚡️FlashChat”.",
    "code": "for i in 1...3 { print(i) }          // 1 2 3\nfor name in names { print(name) }\nwhile lives > 0 { lives -= 1 }",
    "takeaway": "Swift uses for-in over ranges and collections, plus while loops; no C-style for loop.",
    "source": "iOS course · [Swift Deep Dive] Loops"
@@ -832,7 +851,7 @@
    "unit": "types",
    "type": "concept",
    "title": "The ternary operator",
-   "body": "`condition ? valueIfTrue : valueIfFalse` picks one of two values in a single expression. It works exactly as in JavaScript.\n\nIn Todoey you used it to show a checkmark: `cell.accessoryType = item.done ? .checkmark : .none`. Use it for short choices, and `if/else` when there's real logic.",
+   "body": "`condition ? valueIfTrue : valueIfFalse` picks one of two values in a single expression. It works exactly as in JavaScript.\n\nIn the iOS course's **Todoey** (a to-do list app), each row shows a checkmark only if the item is done: `cell.accessoryType = item.done ? .checkmark : .none`. Use it for short choices, and `if/else` when there's real logic.",
    "code": "let label = score >= 50 ? \"Pass\" : \"Fail\"",
    "takeaway": "The ternary `a ? b : c` chooses between two values in one expression, same as JS.",
    "source": "iOS course · [Advanced Swift] The Swift Ternary Operator"
@@ -847,7 +866,7 @@
     "format": "ticket",
     "where": "Xcode",
     "time": "30 min",
-    "context": "Purpose: rebuild the Swift basics challenge from scratch, now that you know why arrays, constants and random ranges work the way they do.",
+    "context": "The iOS course's Magic 8 Ball challenge: a fortune-telling ball where you ask a question, tap a button and get a random answer image. Purpose: rebuild it from scratch, now that you know why arrays, constants and random ranges work the way they do.",
     "task": "Build a one-screen app: an image of a Magic 8 Ball and an “Ask” button. Each tap shows one of five ball images at random.",
     "accept": [
      "The five image names live in one `let` array",
@@ -939,7 +958,7 @@
    "unit": "optionals",
    "type": "quiz",
    "title": "Dictionary lookups",
-   "body": "In your Egg Timer, `eggTimes[\"Soft\"]` looked up a cooking time. What type does a Swift dictionary lookup return?",
+   "body": "The iOS course's **Egg Timer** app has buttons for Soft, Medium and Hard, and stores cooking times in a dictionary: `let eggTimes = [\"Soft\": 3, \"Medium\": 4, \"Hard\": 7]`. Tapping Soft runs `eggTimes[\"Soft\"]`. What type does a Swift dictionary lookup return?",
    "options": [
     "Int",
     "Int? (an optional Int)",
@@ -947,14 +966,14 @@
     "Any"
    ],
    "answer": 1,
-   "explain": "The key might not exist, so the lookup returns an **optional**, `Int?`. That's why you had to unwrap it, or use `!`, in the Egg Timer."
+   "explain": "The key might not exist, so the lookup returns an **optional**, `Int?`. Swift can't know at compile time that “Soft” is a real key, so the app had to unwrap it, or force it with `!`."
   },
   {
    "id": "b1-opt-07",
    "unit": "optionals",
    "type": "concept",
    "title": "?. and ??: the same in Swift and TypeScript",
-   "body": "Two shortcuts work almost identically in both languages:\n\n- **Optional chaining** `a?.b`: if `a` is missing, the whole thing is missing instead of crashing.\n- **Nil coalescing** `a ?? fallback`: use `a` if it exists, else the fallback.\n\nYou used both in the BMI Calculator.",
+   "body": "Two shortcuts work almost identically in both languages:\n\n- **Optional chaining** `a?.b`: if `a` is missing, the whole thing is missing instead of crashing.\n- **Nil coalescing** `a ?? fallback`: use `a` if it exists, else the fallback.\n\nThe iOS course's **BMI Calculator** used this to show a result that might not exist yet: `bmi?.value ?? 0.0`.",
    "code": "// Swift\nlet city = user.address?.city ?? \"Unknown\"\n// TypeScript\nconst city = user.address?.city ?? \"Unknown\"",
    "takeaway": "`?.` stops safely at a missing value and `??` supplies a default, in both Swift and TypeScript.",
    "recall": {
