@@ -1136,6 +1136,25 @@
    ]
   },
   {
+   "id": "b1-ex-u01",
+   "unit": "types",
+   "type": "ex",
+   "title": "Udemy coding exercise: Variables",
+   "ex": {
+    "key": "IOS-CE1",
+    "format": "udemy",
+    "where": "Udemy · built-in Swift editor",
+    "time": "10–20 min",
+    "context": "Coding Exercise 1 in the iOS course, right after “[Swift Deep Dive] Variables”. It practises creating variables with `var`, giving them values and changing them. Udemy already shows it as complete, but you haven't done it yet.",
+    "task": "Open the exercise in Udemy and solve it in the built-in editor until its checks pass. It only opens in a wide browser window, so use your Mac rather than your phone.",
+    "accept": [
+     "The exercise's own checks pass in Udemy",
+     "You can explain your solution in one sentence"
+    ],
+    "link": "https://www.udemy.com/course/ios-13-app-development-bootcamp/learn/quiz/5037092"
+   }
+  },
+  {
    "id": "b1-swf-04",
    "unit": "types",
    "type": "concept",
@@ -1157,6 +1176,25 @@
    ]
   },
   {
+   "id": "b1-ex-u02",
+   "unit": "types",
+   "type": "ex",
+   "title": "Udemy coding exercise: Arrays",
+   "ex": {
+    "key": "IOS-CE2",
+    "format": "udemy",
+    "where": "Udemy · built-in Swift editor",
+    "time": "10–20 min",
+    "context": "Coding Exercise 2 in the iOS course, right after “[Swift Deep Dive] Arrays”. It practises building arrays and reading items by position, counting from 0. Udemy already shows it as complete, but you haven't done it yet.",
+    "task": "Open the exercise in Udemy and solve it in the built-in editor until its checks pass. It only opens in a wide browser window, so use your Mac rather than your phone.",
+    "accept": [
+     "The exercise's own checks pass in Udemy",
+     "You can explain your solution in one sentence"
+    ],
+    "link": "https://www.udemy.com/course/ios-13-app-development-bootcamp/learn/quiz/5037320"
+   }
+  },
+  {
    "id": "b1-swf-05",
    "unit": "types",
    "type": "concept",
@@ -1171,6 +1209,25 @@
      "url": "https://www.udemy.com/course/ios-13-app-development-bootcamp/learn/lecture/16251716"
     }
    ]
+  },
+  {
+   "id": "b1-ex-u03",
+   "unit": "types",
+   "type": "ex",
+   "title": "Udemy coding exercise: Constants",
+   "ex": {
+    "key": "IOS-CE3",
+    "format": "udemy",
+    "where": "Udemy · built-in Swift editor",
+    "time": "10–20 min",
+    "context": "Coding Exercise 3 in the iOS course, right after “[Swift Deep Dive] Constants, the Range Operator and Randomisation”. It practises choosing `let` for values that never change and `var` for ones that do. Udemy already shows it as complete, but you haven't done it yet.",
+    "task": "Open the exercise in Udemy and solve it in the built-in editor until its checks pass. It only opens in a wide browser window, so use your Mac rather than your phone.",
+    "accept": [
+     "The exercise's own checks pass in Udemy",
+     "You can explain your solution in one sentence"
+    ],
+    "link": "https://www.udemy.com/course/ios-13-app-development-bootcamp/learn/quiz/5037326"
+   }
   },
   {
    "id": "b1-swf-05b",
@@ -1211,6 +1268,25 @@
      "url": "https://www.udemy.com/course/ios-13-app-development-bootcamp/learn/lecture/16251716"
     }
    ]
+  },
+  {
+   "id": "b1-ex-u04",
+   "unit": "types",
+   "type": "ex",
+   "title": "Udemy coding exercise: Randomisation",
+   "ex": {
+    "key": "IOS-CE4",
+    "format": "udemy",
+    "where": "Udemy · built-in Swift editor",
+    "time": "10–20 min",
+    "context": "Coding Exercise 4 in the iOS course, right after “[Swift Deep Dive] Constants, the Range Operator and Randomisation”. It practises random values from ranges and arrays, like `Int.random(in:)` and `randomElement()`. Udemy already shows it as complete, but you haven't done it yet.",
+    "task": "Open the exercise in Udemy and solve it in the built-in editor until its checks pass. It only opens in a wide browser window, so use your Mac rather than your phone.",
+    "accept": [
+     "The exercise's own checks pass in Udemy",
+     "You can explain your solution in one sentence"
+    ],
+    "link": "https://www.udemy.com/course/ios-13-app-development-bootcamp/learn/quiz/5037334"
+   }
   },
   {
    "id": "b1-swf-07",
@@ -1260,6 +1336,25 @@
    "explain": "Two separate `if`s are each checked. 85 > 80 prints **A**, and 85 > 40 prints **B** too. With `else if`, only A would print, because the chain stops at the first true branch."
   },
   {
+   "id": "b1-ex-u06",
+   "unit": "types",
+   "type": "ex",
+   "title": "Udemy coding exercise: IF/ELSE",
+   "ex": {
+    "key": "IOS-CE6",
+    "format": "udemy",
+    "where": "Udemy · built-in Swift editor",
+    "time": "10–20 min",
+    "context": "Coding Exercise 6 in the iOS course, right after “[Swift Deep Dive] If-Else Control Flow”. It practises `if`, `else if` and `else` with comparison operators. Udemy already shows it as complete, but you haven't done it yet.",
+    "task": "Open the exercise in Udemy and solve it in the built-in editor until its checks pass. It only opens in a wide browser window, so use your Mac rather than your phone.",
+    "accept": [
+     "The exercise's own checks pass in Udemy",
+     "You can explain your solution in one sentence"
+    ],
+    "link": "https://www.udemy.com/course/ios-13-app-development-bootcamp/learn/quiz/5037436"
+   }
+  },
+  {
    "id": "b1-swf-08",
    "unit": "types",
    "type": "concept",
@@ -1290,6 +1385,25 @@
      "url": "https://www.udemy.com/course/ios-13-app-development-bootcamp/learn/lecture/16813270"
     }
    ]
+  },
+  {
+   "id": "b1-ex-u12",
+   "unit": "types",
+   "type": "ex",
+   "title": "Udemy coding exercise: Loops",
+   "ex": {
+    "key": "IOS-CE12",
+    "format": "udemy",
+    "where": "Udemy · built-in Swift editor",
+    "time": "10–20 min",
+    "context": "Coding Exercise 12 in the iOS course, right after “[Swift Deep Dive] Loops”. It practises for-in and while loops. Udemy already shows it as complete, but you haven't done it yet.",
+    "task": "Open the exercise in Udemy and solve it in the built-in editor until its checks pass. It only opens in a wide browser window, so use your Mac rather than your phone.",
+    "accept": [
+     "The exercise's own checks pass in Udemy",
+     "You can explain your solution in one sentence"
+    ],
+    "link": "https://www.udemy.com/course/ios-13-app-development-bootcamp/learn/quiz/4737244"
+   }
   },
   {
    "id": "b1-swf-09",
@@ -1400,6 +1514,25 @@
      "url": "https://www.udemy.com/course/ios-13-app-development-bootcamp/learn/lecture/16252820"
     }
    ]
+  },
+  {
+   "id": "b1-ex-u09",
+   "unit": "optionals",
+   "type": "ex",
+   "title": "Udemy coding exercise: Optionals",
+   "ex": {
+    "key": "IOS-CE9",
+    "format": "udemy",
+    "where": "Udemy · built-in Swift editor",
+    "time": "10–20 min",
+    "context": "Coding Exercise 9 in the iOS course, right after “[Swift Deep Dive] Defining and Unwrapping Optionals”. It practises declaring optionals and unwrapping them safely. Udemy already shows it as complete, but you haven't done it yet.",
+    "task": "Open the exercise in Udemy and solve it in the built-in editor until its checks pass. It only opens in a wide browser window, so use your Mac rather than your phone.",
+    "accept": [
+     "The exercise's own checks pass in Udemy",
+     "You can explain your solution in one sentence"
+    ],
+    "link": "https://www.udemy.com/course/ios-13-app-development-bootcamp/learn/quiz/5037452"
+   }
   },
   {
    "id": "b1-opt-05",
