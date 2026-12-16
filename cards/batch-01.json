@@ -29,7 +29,7 @@
    "unit": "bits",
    "type": "hook",
    "title": "Store a photo using only light switches",
-   "body": "Imagine your only tool is a huge wall of light switches. Each switch is either on or off. Nothing in between, no dimmers.\n\nWith only that wall, you have to store a selfie, a song, a WhatsApp message and your bank balance, then read each one back years later, perfectly.\n\nThis isn't a puzzle; it's literally how your phone works. A single 3 MB photo is stored as about **24 million** on/off switches. The next few cards show how a pattern of switches can mean a number, a letter or a colour.",
+   "body": "Imagine your only tool is a huge wall of light switches. Each switch is either on or off. Nothing in between, no dimmers.\n\nWith only that wall, you have to store a selfie, a song, a WhatsApp message and your bank balance, then read each one back years later, perfectly.\n\nThis isn't a puzzle; it's literally how your phone works. And it isn't only your data: the apps themselves, every message your phone sends over Wi-Fi, and this card are all stored and moved as on/off values. A single 3 MB photo is stored as about **24 million** on/off switches. The next few cards show how a pattern of switches can mean a number, a letter or a colour.",
    "takeaway": "Computers store everything using only switches that are on or off."
   },
   {
@@ -84,6 +84,21 @@
    "source": "Node.js course · Understanding Binary Numbers"
   },
   {
+   "id": "b1-bits-04c",
+   "unit": "bits",
+   "type": "concept",
+   "title": "Positions, powers and the bit that matters most",
+   "body": "There's one rule behind binary, decimal and every other number system: **multiply each digit by the base raised to its position, then add them up.**\n\nPositions count from the right, starting at 0. That's different from array indexes, which count from the left.\n\nThe table at the bottom of this card works through `10110010`, which is 178.\n\nThe rightmost bit is the **least significant bit (LSB)**: flipping it changes the number by just 1. The leftmost is the **most significant bit (MSB)**: in a byte, flipping it changes the number by 128. In a 64-bit number the top bit is worth 2⁶³, about 9.2 quintillion. You'll see LSB and MSB in documentation, and again in the overflow unit, where the MSB decides whether a number is negative.\n\nDecimal follows the same rule with base 10: 319 = 3 × 10² + 1 × 10¹ + 9 × 10⁰ = 300 + 10 + 9.\n\nAny base works this way. Base 5 uses the digits 0–4 and places worth 1, 5, 25, 125. Computers mostly use base 2, base 16 (hexadecimal, coming in batch 2) and base 10 for people. **Base 8 (octal)** groups bits in threes; today you'll mainly meet it in Unix file permissions like `755`, in the file system concept.",
+   "code": "position   7   6   5   4   3   2   1   0\n2^pos    128  64  32  16   8   4   2   1\nbit        1   0   1   1   0   0   1   0\n         128 + 32 + 16 + 2 = 178",
+   "source": "Node.js course · Understanding Binary Numbers",
+   "takeaway": "Every base works the same way: digit × base^position, positions counted from 0 on the right. The leftmost bit (MSB) matters most, the rightmost (LSB) least.",
+   "recall": {
+    "q": "In an 8-bit number, how much does flipping the MSB change the value, and flipping the LSB?",
+    "a": "The MSB is at position 7, so 2⁷ = 128. The LSB is at position 0, so 2⁰ = 1."
+   },
+   "important": true
+  },
+  {
    "id": "b1-bits-05",
    "unit": "bits",
    "type": "concept",
@@ -109,16 +124,47 @@
    "explain": "Ignore the leading zeros. The 1s sit in the 8, 4 and 1 places: 8 + 4 + 1 = **13**. (“1101” is the same number written in binary, not its decimal value.)"
   },
   {
+   "id": "b1-ex-n101",
+   "unit": "bits",
+   "type": "ex",
+   "title": "See the bits in your Mac's calculator",
+   "ex": {
+    "key": "NODE-101",
+    "format": "ticket",
+    "where": "Mac · Calculator app",
+    "time": "15 min",
+    "context": "The Node course's “Using a Programming Calculator” lesson: your Mac's built-in Calculator has a Programmer mode that shows every bit of a number and lets you flip them with a click. Purpose: see place value, the LSB and the MSB with your own eyes.",
+    "task": "Open Calculator, switch to Programmer mode (View menu → Programmer), set the base to 10, and work through the checklist. Write each result down.",
+    "accept": [
+     "Type 100 and read its bits: 1100100, which is 64 + 32 + 4",
+     "Click bit 0, the LSB, on and off: the number changes by exactly 1",
+     "Clear, type 57, then flip bit 15: note the new number and why it jumped by 32,768",
+     "Flip bit 63, the MSB of the calculator's 64 bits, and note what happens (if the number turns negative, the overflow unit explains why)",
+     "Switch the base to 8 and type 7, then 77: each octal digit fills exactly three bits"
+    ],
+    "think": [
+     "Why does flipping bit 15 change the value by 32,768 and not by 15?",
+     "A byte is 8 bits. Why might people prefer a base whose digits hold 4 bits over one whose digits hold 3?"
+    ],
+    "hints": [
+     "Bit 15 sits at position 15, so it's worth 2¹⁵.",
+     "8 ÷ 4 = 2 digits per byte, exactly; 8 ÷ 3 isn't a whole number."
+    ],
+    "stretch": "Type your birth year in decimal, read it in binary, and count how many bits it needs. Check: 2¹⁰ = 1,024 and 2¹¹ = 2,048."
+   }
+  },
+  {
    "id": "b1-bits-07",
    "unit": "bits",
    "type": "hood",
    "title": "What a bit physically is",
-   "body": "“Switch” is a metaphor. In real hardware, the same 0 or 1 is stored in different ways depending on the job:\n\n- **In the CPU:** a transistor, a microscopic switch that either lets current through or blocks it. A modern phone chip has billions of them.\n- **In RAM:** a tiny capacitor that's charged (1) or empty (0). The charge leaks away, so the memory re-reads and rewrites every bit many times a second. That's why RAM forgets everything when the power goes off.\n- **In your phone's storage:** electrons trapped inside a flash memory cell. They stay put with no power, which is why your photos survive a dead battery.\n\nYour code never sees any of this. Swift, JavaScript and Node only ever see the 0s and 1s.",
-   "takeaway": "Bits live as transistor states, capacitor charge or trapped electrons; code only sees the 0s and 1s.",
+   "body": "“Switch” is a metaphor. The same 0 or 1 is stored or sent in whatever way suits the job:\n\n- **In the CPU:** a transistor, a microscopic switch that either lets current through or blocks it. Apple's M1 chip alone has 16 billion of them.\n- **In RAM:** a tiny capacitor that's charged (1) or empty (0). The charge leaks away, so the memory re-reads and rewrites every bit many times a second. That's why RAM forgets everything when the power goes off.\n- **In your phone's storage, SSDs and USB sticks:** electrons trapped inside a flash memory cell. They stay put with no power, which is why your photos survive a dead battery.\n- **On a hard disk:** tiny patches of the platter magnetised one way or the other.\n- **On a CD or DVD:** microscopic pits and flat areas that reflect a laser differently.\n- **Over Wi-Fi, 4G and 5G:** radio waves. The sender changes the wave's strength or timing in agreed ways, and the receiver turns each change back into bits.\n- **In the first electronic computers:** vacuum tubes, glass valves that looked like light bulbs and either conducted or didn't. ENIAC used about 17,500 of them.\n\nYour code never sees any of this. Swift, JavaScript and Node only ever see the 0s and 1s.",
+   "takeaway": "Bits live as transistors, charge, trapped electrons, magnetism, pits or radio waves; code only sees the 0s and 1s.",
    "recall": {
     "q": "Why does RAM lose its contents when the power goes off but flash storage doesn't?",
     "a": "RAM stores bits as charge in capacitors that leak and must be constantly refreshed; flash traps electrons that stay put without power."
-   }
+   },
+   "source": "Node.js course · Buffers: Introduction"
   },
   {
    "id": "b1-bits-08",
