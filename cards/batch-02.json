@@ -11,6 +11,11 @@
    "id": "bigo",
    "title": "Big O: time and space",
    "concept": "6.1"
+  },
+  {
+   "id": "packets",
+   "title": "Packets and the layered internet",
+   "concept": "7.1"
   }
  ],
  "cards": [
@@ -485,6 +490,326 @@
      "A Set's `has()` and `add()` are close to O(1)."
     ],
     "stretch": "Write `dedupeFast` in a Swift playground with a `Set<String>`, and check Apple's documentation for the complexity of `Array.contains` and `Set.contains`."
+   }
+  },
+  {
+   "id": "b2-net-01",
+   "unit": "packets",
+   "type": "hook",
+   "title": "A photo from Dhaka to London",
+   "body": "You send a 3 MB photo from your phone in Dhaka to a friend in London. It arrives in about a second.\n\nBetween you there's Wi-Fi, your provider's network, undersea fibre, a dozen companies' routers and your friend's mobile network. None of them was built for your photo, and no single wire runs from you to them.\n\nBefore networks, sharing a file meant copying it to a disk and carrying it, or posting it. This unit is how the internet replaced the walk with something that works across the planet.",
+   "takeaway": "Data crosses many independent networks to reach the other side of the world; this unit is how that works."
+  },
+  {
+   "id": "b2-net-02",
+   "unit": "packets",
+   "type": "concept",
+   "title": "The first message: “LO”",
+   "body": "On 29 October 1969, at 10:30 pm, a student programmer at UCLA, Charley Kline, tried to log in to a computer at the Stanford Research Institute over the brand-new **ARPANET**, the network that grew into the internet.\n\nHe typed “login”. Bill Duvall at the other end watched it arrive letter by letter. After “l” and “o”, the Stanford system crashed.\n\nSo the first message ever sent across the network that became the internet was **“lo”**. About an hour later, the full login worked.",
+   "takeaway": "The first ARPANET message, in October 1969, was “lo”: the system crashed after two letters of “login”."
+  },
+  {
+   "id": "b2-net-03",
+   "unit": "packets",
+   "type": "concept",
+   "title": "Why not just reserve a line?",
+   "body": "The phone network already connected the world, so why not use its method? A phone call reserves a whole path from caller to callee for as long as you talk. That's **circuit switching**.\n\nIt's a poor fit for computers. Computer traffic comes in bursts: a page loads, then nothing for a minute. A reserved line sits idle most of the time, and if one link on the path breaks, the whole connection dies.\n\nThe answer, **packet switching**, was worked out independently by Paul Baran at RAND in the early 1960s and by Donald Davies at the UK's National Physical Laboratory in 1965. Davies named the small pieces **packets**. Cut the data up, put an address on every piece, let each one find its own way, and reassemble them at the end. Lines are shared by everyone, and if one route breaks, packets simply go another way.",
+   "takeaway": "Instead of reserving a line, the internet cuts data into addressed packets that share the lines and route around failures.",
+   "recall": {
+    "q": "Why did computer networks use packet switching instead of reserving a line like phone calls?",
+    "a": "Computer traffic is bursty, so a reserved line sits idle; packets share the lines and can route around a broken link."
+   },
+   "important": true
+  },
+  {
+   "id": "b2-net-04",
+   "unit": "packets",
+   "type": "concept",
+   "title": "How many packets is a photo?",
+   "body": "A typical packet on Ethernet or Wi-Fi carries at most **1,500 bytes**. Some of that is labels: about 20 bytes of IP header and 20 bytes of TCP header. That leaves about **1,460 bytes** of your actual data per packet.\n\nSo a 3,000,000-byte photo becomes about **2,055 packets**, each with its own address label. They may take different routes and arrive out of order; the receiving side puts them back together.\n\nThat's why a slow or lossy connection makes a page load in jerks: some of those thousands of pieces are late or need sending again.",
+   "code": "3,000,000 bytes ÷ 1,460 per packet\n≈ 2,055 packets",
+   "takeaway": "A packet carries about 1,460 bytes of data, so a 3 MB photo travels as about 2,055 separate packets."
+  },
+  {
+   "id": "b2-net-05",
+   "unit": "packets",
+   "type": "concept",
+   "title": "One room: switches and MAC addresses",
+   "body": "Start small: four computers in one office. Plug each one into a **switch** with a network cable, and they can talk.\n\nEvery network card, wired or Wi-Fi, has a **MAC address** set at the factory: 48 bits, written as 12 hex digits like `a4:83:e7:2b:10:9c`. Manufacturers coordinate so each one is unique.\n\nTo send something to Bob's computer, yours wraps the data in a **frame** labelled with the source MAC (yours) and the destination MAC (Bob's). The switch knows which socket each MAC is plugged into and sends the frame out of the right one.\n\nOn a Mac you can see yours under System Settings › Wi-Fi › Details. There's no need to share it publicly.",
+   "source": "Node.js course · Understanding MAC Addresses and Switches",
+   "takeaway": "Inside one local network, a switch delivers frames by MAC address, the unique 48-bit ID of each network card.",
+   "watch": [
+    {
+     "t": "Node · Understanding MAC Addresses and Switches",
+     "url": "https://www.udemy.com/course/understanding-nodejs-core-concepts/learn/lecture/40264214"
+    }
+   ]
+  },
+  {
+   "id": "b2-net-06",
+   "unit": "packets",
+   "type": "concept",
+   "title": "Many networks: routers and IP addresses",
+   "body": "A switch can't wire up the whole world. So networks are joined by **routers**, and routers work with a different address: the **IP address**.\n\nAn IP address works like a postal address. The first part says which network (the city), the rest says which device inside it (the street and house). Your home router hands out an IP to every device that joins its Wi-Fi, and passes packets between your home network and your internet provider's.\n\nProviders connect to each other, all the way to the **undersea fibre cables** that link continents. A video call to Europe really is travelling through a physical cable under the ocean. Wireless only covers the last short hop to the nearest router or mast.",
+   "source": "Node.js course · Understanding Routers and How the Internet Works",
+   "takeaway": "Routers connect networks and deliver packets by IP address; the internet is networks of networks joined by cables, including under the oceans.",
+   "watch": [
+    {
+     "t": "Node · Understanding Routers and How the Internet Works",
+     "url": "https://www.udemy.com/course/understanding-nodejs-core-concepts/learn/lecture/40264220"
+    }
+   ]
+  },
+  {
+   "id": "b2-net-07",
+   "unit": "packets",
+   "type": "quiz",
+   "title": "Which address changes?",
+   "body": "A packet travels from your laptop through 12 routers to a server. Which address on it stays the same the whole way?",
+   "options": [
+    "The MAC addresses",
+    "The destination IP address",
+    "Both",
+    "Neither"
+   ],
+   "answer": 1,
+   "explain": "MAC addresses only matter inside one local network, so each hop rewrites them for the next link. The **IP addresses** stay the same from end to end; that's how every router knows the final destination."
+  },
+  {
+   "id": "b2-net-08",
+   "unit": "packets",
+   "type": "concept",
+   "title": "Layers: one problem each",
+   "body": "Moving data across the world is too big a problem for one design, so it's split into **layers**. Each one solves one job and relies on the layer below:\n\n1. **Physical:** bits as light, electricity or radio waves.\n2. **Data link:** frames between neighbours, by MAC address. Switches live here.\n3. **Network:** packets across networks, by IP address. Routers live here.\n4. **Transport:** program to program, using **ports**. TCP also notices lost packets and sends them again.\n5. **Application:** what the programs say: HTTP for the web, SMTP for email, SSH, FTP.\n\nEach layer wraps the one above, like an envelope inside an envelope. You'll also see the 4-layer **TCP/IP** model, which merges the bottom two, and the 7-layer **OSI** model, which splits the application layer into three. Same idea, different counting.\n\nAs a backend developer you work in the application layer, choosing TCP or UDP, an IP address and a port.",
+   "source": "Node.js course · Understanding Networking Layers",
+   "takeaway": "Networking is split into layers, physical, data link, network, transport and application, each solving one job and wrapping the one above.",
+   "recall": {
+    "q": "Which layer do switches work at, and which do routers work at?",
+    "a": "Switches: the data link layer, using MAC addresses. Routers: the network layer, using IP addresses."
+   },
+   "important": true,
+   "watch": [
+    {
+     "t": "Node · Understanding Networking Layers",
+     "url": "https://www.udemy.com/course/understanding-nodejs-core-concepts/learn/lecture/40264226"
+    }
+   ]
+  },
+  {
+   "id": "b2-net-09",
+   "unit": "packets",
+   "type": "concept",
+   "title": "Protocols: agreed rules",
+   "body": "A **protocol** is an agreed set of rules for formatting, sending and receiving data. If both ends follow the same protocol, they understand each other.\n\nThe two at the heart of the internet are **TCP/IP**:\n\n- **IP** (Internet Protocol) addresses and routes packets so they reach the right machine.\n- **TCP** (Transmission Control Protocol) sits on top. It sets up a connection with a quick handshake, numbers every packet, resends any that go missing and puts them back in order.\n- **UDP** is the fast alternative: no handshake, no resending. That suits video calls and games, where late data is useless anyway.\n\nA **port** number picks the program on the machine, like 443 for secure websites. An IP address plus a port is a **socket**: the street address plus the flat number. TCP, UDP and ports each get their own unit next.",
+   "source": "Scrimba Backend · Web Architecture Fundamentals · How Devices Talk",
+   "takeaway": "Protocols are agreed rules: IP routes packets, TCP makes delivery reliable and ordered, UDP trades reliability for speed.",
+   "watch": [
+    {
+     "t": "Scrimba · How Devices Talk",
+     "url": "https://scrimba.com/backend-path-c0tbi0l98f/~0z2d"
+    }
+   ]
+  },
+  {
+   "id": "b2-net-10",
+   "unit": "packets",
+   "type": "hood",
+   "title": "Envelopes, hops and time to live",
+   "body": "Every packet on the wire is nested envelopes: an Ethernet or Wi-Fi header (14 bytes on Ethernet), an IP header (20), a TCP header (20), then your data.\n\nAt each hop, a router opens the outer envelope, reads the IP address, picks the next router and writes a **new** outer envelope with new MAC addresses. The IP envelope inside stays the same.\n\nThe IP header also carries a **time to live** (TTL), a hop counter. Every router lowers it by one and drops the packet at zero, so a lost packet can't circle forever.\n\n`traceroute` turns that into a tool. It sends a packet with TTL 1, which dies at the first router, which reports back. Then TTL 2, then 3, until it reaches the destination. The result lists every router on the path and how long each round trip took.",
+   "source": "Scrimba Backend · Web Architecture Fundamentals · Diagnose Network Paths",
+   "takeaway": "Each hop rewrites the outer MAC envelope but keeps the IP one; the TTL hop counter stops lost packets, and traceroute uses it to map the path.",
+   "watch": [
+    {
+     "t": "Scrimba · Diagnose Network Paths",
+     "url": "https://scrimba.com/backend-path-c0tbi0l98f/~03ar"
+    }
+   ]
+  },
+  {
+   "id": "b2-net-11",
+   "unit": "packets",
+   "type": "concept",
+   "title": "Your own machine: localhost and interfaces",
+   "body": "Your laptop has several **network interfaces**, each with its own address: Wi-Fi (often `en0` on a Mac), maybe Ethernet, a VPN, and **loopback**.\n\nLoopback, **127.0.0.1**, better known as `localhost`, is a special address that never leaves your machine. When you run a Node server and open `localhost:3000`, the request loops straight back to you.\n\nThat's why the Node course's iPad couldn't reach a server running on the laptop. It was listening on 127.0.0.1, which only the laptop itself can use. Run it on the laptop's Wi-Fi address instead, and any device on the same Wi-Fi can open it.\n\nThose Wi-Fi addresses are **private**: your router hands them out on your home network. Everyone at home shares one **public** IP address, the router's address on the internet. On a Mac, hold Option and click the Wi-Fi icon to see yours, or run `ifconfig`.",
+   "source": "Node.js course · A Networking Scenario in Action",
+   "takeaway": "127.0.0.1 (localhost) never leaves your machine; to be reached by other devices, a server must listen on a real interface like Wi-Fi.",
+   "recall": {
+    "q": "Why can't your phone open a Node server that's listening on 127.0.0.1 on your laptop?",
+    "a": "127.0.0.1 is the loopback address: traffic to it never leaves the laptop. The server has to listen on the laptop's Wi-Fi address for other devices to reach it."
+   },
+   "watch": [
+    {
+     "t": "Node · A Networking Scenario in Action",
+     "url": "https://www.udemy.com/course/understanding-nodejs-core-concepts/learn/lecture/40264224"
+    },
+    {
+     "t": "Scrimba · Show Network Interfaces",
+     "url": "https://scrimba.com/backend-path-c0tbi0l98f/~0yhx"
+    }
+   ]
+  },
+  {
+   "id": "b2-net-12",
+   "unit": "packets",
+   "type": "concept",
+   "title": "Four tools to look at the network",
+   "body": "You can watch all of this from your own terminal:\n\n- **`ping 8.8.8.8`** sends small echo requests (using a helper protocol called ICMP) and shows each round trip time and any lost packets. 8.8.8.8 is Google's public DNS server. `ping google.com` also tests that the name can be turned into an address.\n- **`traceroute google.com`** lists every router hop on the way, with timings, so you can see where a connection slows down.\n- **`ifconfig`** lists your interfaces, their IP addresses and whether each one is up (`ip addr` on Linux, `ipconfig` on Windows).\n- **`nc -vz google.com 443`** checks whether a server accepts connections on a port, without sending anything else.\n\nIn the browser, the DevTools **Network** tab shows every request a page makes. Its status codes, like 200 OK and 301 redirect, come with the HTTP unit.",
+   "source": "Scrimba Backend · Web Architecture Fundamentals · Test Network Connectivity & DNS Resolution",
+   "takeaway": "ping tests reachability and delay, traceroute shows the path, ifconfig shows your interfaces, nc checks an open port.",
+   "watch": [
+    {
+     "t": "Scrimba · Test Network Connectivity & DNS Resolution",
+     "url": "https://scrimba.com/backend-path-c0tbi0l98f/~05kw"
+    },
+    {
+     "t": "Scrimba · Test Server Availability",
+     "url": "https://scrimba.com/backend-path-c0tbi0l98f/~03ia"
+    }
+   ]
+  },
+  {
+   "id": "b2-net-13",
+   "unit": "packets",
+   "type": "concept",
+   "title": "When the routes vanish: Facebook, 2021",
+   "body": "On 4 October 2021, Facebook, Instagram and WhatsApp disappeared from the internet worldwide for nearly **6 hours**.\n\nA command run during routine maintenance, meant to check capacity, accidentally cut every connection in Facebook's private backbone network. A bug in the tool meant to catch such mistakes didn't stop it.\n\nWith the backbone gone, Facebook's DNS servers took themselves offline and **withdrew the routes** that tell the rest of the internet's routers how to reach them. The servers were still running. Nobody outside could find a path to them, and engineers had to go on-site because their remote access ran over the same network.\n\nRouters only deliver where someone has announced a route. Take the announcements away and a giant becomes unreachable.",
+   "takeaway": "In 2021 Facebook's routes were withdrawn by mistake; its servers kept running but nobody could reach them for nearly 6 hours."
+  },
+  {
+   "id": "b2-net-14",
+   "unit": "packets",
+   "type": "concept",
+   "title": "Not one piece, not one path",
+   "body": "Two common pictures of the internet are wrong:\n\n- **“A file travels as one piece along one fixed path.”** It travels as thousands of packets. They can take different routes and arrive out of order, and TCP reassembles them.\n- **“It's all wireless now.”** Wireless is only the last few metres to a router or a mast. Everything after that is cable, including fibre on the ocean floor.\n\nAnd the network doesn't care what's inside the packets. A photo, a voice call and this card all travel as the same kind of bits.",
+   "takeaway": "Data moves as many packets over many paths, almost entirely through cables; wireless is only the last hop."
+  },
+  {
+   "id": "b2-net-15",
+   "unit": "packets",
+   "type": "concept",
+   "title": "What packets unlock",
+   "body": "You now have the map. The next networking units each zoom into one layer:\n\n- **IP addresses and ports**: the format of addresses, private vs public, and how a port picks the program\n- **TCP vs UDP**: the handshake, resending, and when speed beats reliability\n- **DNS**: how `google.com` becomes an IP address\n- **HTTP**: what browsers and APIs actually say, including those status codes\n- **TLS**: how HTTPS keeps it private\n\nNext in this batch, something different: how a computer can learn from examples instead of rules.",
+   "takeaway": "Packets and layers are the map for IP, TCP and UDP, DNS, HTTP and TLS, each a layer in its own unit."
+  },
+  {
+   "id": "b2-sx-04",
+   "unit": "packets",
+   "type": "ex",
+   "title": "Dev Tools challenges",
+   "ex": {
+    "key": "SCR-WEB-01",
+    "format": "scrimba",
+    "where": "Scrimba, then your Mac's Terminal",
+    "time": "10 min",
+    "context": "Backend path › Web Architecture Fundamentals › “Dev Tools”. The challenge is set at the end of the lesson; do it in your own Terminal or browser, then continue.",
+    "task": "Open Chrome DevTools (⌘⌥I), go to the Network tab, and load a few sites with and without `www`. Find a 301 redirect and compare its Response tab with a 200's. Then find when a site's HTTPS certificate expires (Privacy and security › View certificate).",
+    "think": [
+     "Why does a 301 response have no page in it?"
+    ],
+    "hints": null,
+    "accept": null,
+    "link": "https://scrimba.com/backend-path-c0tbi0l98f/~07ik"
+   }
+  },
+  {
+   "id": "b2-sx-05",
+   "unit": "packets",
+   "type": "ex",
+   "title": "Ping challenge",
+   "ex": {
+    "key": "SCR-WEB-02",
+    "format": "scrimba",
+    "where": "Scrimba, then your Mac's Terminal",
+    "time": "5 min",
+    "context": "Backend path › Web Architecture Fundamentals › “Test Network Connectivity & DNS Resolution”. The challenge is set at the end of the lesson; do it in your own Terminal or browser, then continue.",
+    "task": "Run `ping -c 5 8.8.8.8`, then `ping -c 5 google.com`. Compare the outputs: round trip times, packets lost, and what the second one had to do first.",
+    "think": [
+     "What extra step does pinging a name need, compared with an IP address?"
+    ],
+    "hints": null,
+    "accept": null,
+    "link": "https://scrimba.com/backend-path-c0tbi0l98f/~05kw"
+   }
+  },
+  {
+   "id": "b2-sx-06",
+   "unit": "packets",
+   "type": "ex",
+   "title": "Traceroute challenge",
+   "ex": {
+    "key": "SCR-WEB-03",
+    "format": "scrimba",
+    "where": "Scrimba, then your Mac's Terminal",
+    "time": "5 min",
+    "context": "Backend path › Web Architecture Fundamentals › “Diagnose Network Paths”. The challenge is set at the end of the lesson; do it in your own Terminal or browser, then continue.",
+    "task": "Run `traceroute google.com`. Count the hops and find the one where the round trip time jumps the most.",
+    "think": [
+     "Why might some hops show `* * *`?"
+    ],
+    "hints": null,
+    "accept": null,
+    "link": "https://scrimba.com/backend-path-c0tbi0l98f/~03ar"
+   }
+  },
+  {
+   "id": "b2-sx-07",
+   "unit": "packets",
+   "type": "ex",
+   "title": "Network interfaces challenge",
+   "ex": {
+    "key": "SCR-WEB-04",
+    "format": "scrimba",
+    "where": "Scrimba, then your Mac's Terminal",
+    "time": "10 min",
+    "context": "Backend path › Web Architecture Fundamentals › “Show Network Interfaces”. The challenge is set at the end of the lesson; do it in your own Terminal or browser, then continue.",
+    "task": "Run `ifconfig` and find every interface with `status: active`, its IPv4 address (`inet`) and its MAC address (`ether`). Find the loopback interface too.",
+    "think": [
+     "Which of these addresses would someone on the internet see?"
+    ],
+    "hints": null,
+    "accept": null,
+    "link": "https://scrimba.com/backend-path-c0tbi0l98f/~0yhx"
+   }
+  },
+  {
+   "id": "b2-sx-08",
+   "unit": "packets",
+   "type": "ex",
+   "title": "Server availability challenge",
+   "ex": {
+    "key": "SCR-WEB-05",
+    "format": "scrimba",
+    "where": "Scrimba, then your Mac's Terminal",
+    "time": "5 min",
+    "context": "Backend path › Web Architecture Fundamentals › “Test Server Availability”. The challenge is set at the end of the lesson; do it in your own Terminal or browser, then continue.",
+    "task": "Run `nc -vz google.com 443` and read the result. Then try a port that's almost certainly closed, like 81, and press Ctrl-C if it hangs.",
+    "think": [
+     "What's the difference between “connection refused” and no answer at all?"
+    ],
+    "hints": null,
+    "accept": null,
+    "link": "https://scrimba.com/backend-path-c0tbi0l98f/~03ia"
+   }
+  },
+  {
+   "id": "b2-ex-n102",
+   "unit": "packets",
+   "type": "ex",
+   "title": "Watch your own packets in Wireshark",
+   "ex": {
+    "key": "NODE-102",
+    "format": "ticket",
+    "where": "Mac · Wireshark + Node",
+    "time": "40 min",
+    "context": "Built on the Node course's networking lectures and its Wireshark filtering tip. Purpose: see the layers as real bytes on your own machine, instead of as a diagram.",
+    "task": "Install Wireshark. Write a tiny Node HTTP server on port 3099 that replies “hi”. Start a capture on the loopback interface (lo0), filter with `tcp.port == 3099`, then open `localhost:3099` in your browser. Pick one packet and label its layers.",
+    "accept": [
+     "A capture showing your request and the server's reply",
+     "For one packet: the IP addresses, the TCP ports, and the HTTP text inside",
+     "You found the three-packet TCP handshake before the HTTP request",
+     "Stretch done or skipped on purpose: the same on Wi-Fi (en0), filtered with `ip.addr ==` your laptop's IP"
+    ],
+    "link": "https://www.udemy.com/course/understanding-nodejs-core-concepts/learn/lecture/41300020"
    }
   }
  ]
