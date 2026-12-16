@@ -16,6 +16,11 @@
    "id": "packets",
    "title": "Packets and the layered internet",
    "concept": "7.1"
+  },
+  {
+   "id": "learning",
+   "title": "Learning from data",
+   "concept": "11.1"
   }
  ],
  "cards": [
@@ -810,6 +815,213 @@
      "Stretch done or skipped on purpose: the same on Wi-Fi (en0), filtered with `ip.addr ==` your laptop's IP"
     ],
     "link": "https://www.udemy.com/course/understanding-nodejs-core-concepts/learn/lecture/41300020"
+   }
+  },
+  {
+   "id": "b2-ml-01",
+   "unit": "learning",
+   "type": "hook",
+   "title": "Write the rules for “apple”",
+   "body": "Try writing a program that tells apples from pears in photos.\n\n“Apples are redder.” Then a green apple arrives and your program calls it a pear. “Apples are rounder.” Then a peach arrives, and your program confidently calls it an apple, because it only knows two answers.\n\nPeople recognise apples effortlessly, but almost nobody can list the rules they use. Every rule you write has exceptions, and the exceptions have exceptions.\n\nBut anyone can label a thousand photos “apple” or “pear”. What if the computer could work out the rules from those?",
+   "takeaway": "Some tasks are easy for people but impossible to write as rules; labelled examples are much easier to provide."
+  },
+  {
+   "id": "b2-ml-02",
+   "unit": "learning",
+   "type": "concept",
+   "title": "Rules vs examples",
+   "body": "Everything you've programmed so far gives the computer explicit instructions: if the answer is right, show a tick. That's **rules + data → answers**.\n\n**Machine learning** flips it: **data + answers → rules**. You give the computer lots of examples with the right answers, and it builds the rules itself. The result is called a **model**.\n\nThe term comes from Arthur Samuel at IBM, who in 1959 described a checkers program that improved by playing game after game. He called it giving computers the ability to learn without being explicitly programmed.\n\nThe iOS course's picture: rather than coding every turn for a robot to reach a flag, let it try, reward it when it gets there, and repeat until it finds the shortest route on its own.",
+   "source": "iOS course · Introduction to Machine Learning",
+   "takeaway": "Normal code is rules + data → answers; machine learning is data + answers → rules, and the rules it builds are called a model.",
+   "recall": {
+    "q": "How does machine learning flip normal programming?",
+    "a": "Normal code: rules + data → answers. Machine learning: data + answers → rules (a model)."
+   },
+   "important": true,
+   "watch": [
+    {
+     "t": "iOS · Introduction to Machine Learning",
+     "url": "https://www.udemy.com/course/ios-13-app-development-bootcamp/learn/lecture/16260948"
+    }
+   ]
+  },
+  {
+   "id": "b2-ml-03",
+   "unit": "learning",
+   "type": "concept",
+   "title": "When the examples teach the wrong lesson",
+   "body": "From 2014, Amazon built a tool to score job applicants' résumés from one to five stars. It learned from about **ten years of résumés** the company had received.\n\nTech hiring had been mostly men, so most of those résumés came from men. The model learned that pattern too: it marked down résumés containing the word “women's”, and the names of some all-women colleges.\n\nAmazon edited out the terms it found, but couldn't be sure the model wasn't discriminating in other ways it hadn't spotted, and dropped the project in 2017. Reuters reported it in October 2018.\n\nNothing malfunctioned. The model did exactly what the examples taught it. That's the deal with learning from data: you get the patterns that are in the data, wanted or not.",
+   "takeaway": "Amazon's résumé model learned a bias from ten years of mostly male résumés; a model learns whatever patterns its data contains."
+  },
+  {
+   "id": "b2-ml-04",
+   "unit": "learning",
+   "type": "concept",
+   "title": "Supervised learning: examples with answers",
+   "body": "The most common kind is **supervised learning**, like learning with a teacher who says “that's a cat, that's a dog”.\n\n- **Training data**: lots of examples, each with a **label**. Thousands of photos, each tagged cat, dog or cow, covering different breeds, sizes and lighting.\n- The **model** adjusts itself until its guesses on those examples are mostly right.\n- **Testing data**: new examples it has never seen. If it labels those correctly, it has learned the pattern rather than memorised the photos.\n- The **output** is its answer: a word, a number, even a move in a game.\n\nThe Hotdog app later in the iOS course uses a model trained exactly this way.",
+   "source": "iOS course · Supervised Learning",
+   "takeaway": "Supervised learning trains a model on labelled examples, then checks it on test examples it has never seen.",
+   "watch": [
+    {
+     "t": "iOS · Supervised Learning",
+     "url": "https://www.udemy.com/course/ios-13-app-development-bootcamp/learn/lecture/16260950"
+    }
+   ]
+  },
+  {
+   "id": "b2-ml-05",
+   "unit": "learning",
+   "type": "concept",
+   "title": "Classification or regression?",
+   "body": "Supervised learning answers two kinds of question:\n\n- **Classification** picks a category from a fixed set: spam or not spam, apple or pear, grade A, B or C. The answers are **discrete**.\n- **Regression** predicts a number on a scale: a price, a temperature, a salary. The answers are **continuous**.\n\nThe iOS course's regression example: plot developer salaries against years of experience, fit the line that best matches the points, then read off the likely salary for someone with 12 years.\n\nSame idea, different output: classification draws a boundary between groups; regression draws a line through the data.",
+   "source": "iOS course · Supervised Learning",
+   "takeaway": "Classification predicts a category (spam or not); regression predicts a number on a scale (a salary).",
+   "watch": [
+    {
+     "t": "iOS · Supervised Learning",
+     "url": "https://www.udemy.com/course/ios-13-app-development-bootcamp/learn/lecture/16260950"
+    }
+   ]
+  },
+  {
+   "id": "b2-ml-06",
+   "unit": "learning",
+   "type": "concept",
+   "title": "Learning a cut-off, in miniature",
+   "body": "Here's learning at its smallest. Eight labelled emails, each with one number: how many links it contains.\n\nThe model is one rule: “more than **t** links means spam”. Learning means finding the best **t**. Try each one and count the mistakes on the training emails (table below).\n\nWith t = 5, only one email is wrong: a newsletter with 7 links. No cut-off gets all eight right, and t = 7 also makes one mistake (it misses the 6-link spam), so we keep the smaller: the model “learns” t = 5.\n\nA real spam filter does the same with hundreds of features at once (links, images, words like “sale”), each given a **weight**, and it keeps adjusting every time someone presses “Report spam”.",
+   "code": "links: 0  1  2  4  6  7  9  12\nspam?  n  n  n  n  y  n  y  y\n\nt = 3 → 2 wrong\nt = 5 → 1 wrong   ← best\nt = 7 → 1 wrong",
+   "takeaway": "Learning can be as simple as trying every cut-off and keeping the one that makes the fewest mistakes on labelled examples."
+  },
+  {
+   "id": "b2-ml-07",
+   "unit": "learning",
+   "type": "quiz",
+   "title": "Category or number?",
+   "body": "A model predicts a flat's monthly rent in taka from its size in square feet. Which kind of supervised learning is that?",
+   "options": [
+    "Classification",
+    "Regression",
+    "Clustering",
+    "Reinforcement"
+   ],
+   "answer": 1,
+   "explain": "Rent is a number on a continuous scale, so it's **regression**: fit a line or curve through size vs rent, then read off new flats. Classification would only work if the answer were a category, like cheap, medium or expensive."
+  },
+  {
+   "id": "b2-ml-08",
+   "unit": "learning",
+   "type": "concept",
+   "title": "Unsupervised learning: find the groups",
+   "body": "Sometimes you have lots of data and **no labels** at all. **Unsupervised learning** looks for structure on its own.\n\nThe most common kind is **clustering**: finding groups of things that have more in common with each other than with the rest.\n\nThe iOS course's example is Facebook's “People You May Know”. Map who's friends with whom, who tags whom, and clusters appear: a school group, a team, a family. If you're in a cluster with someone you haven't added yet, you probably know them. Nobody labelled those groups; the model found them.\n\nOther uses: grouping shoppers who behave alike, or sorting news articles into topics nobody named in advance.",
+   "source": "iOS course · Unsupervised Learning",
+   "takeaway": "Unsupervised learning finds structure, like clusters of similar items, in data that has no labels.",
+   "watch": [
+    {
+     "t": "iOS · Unsupervised Learning",
+     "url": "https://www.udemy.com/course/ios-13-app-development-bootcamp/learn/lecture/16260952"
+    }
+   ]
+  },
+  {
+   "id": "b2-ml-09",
+   "unit": "learning",
+   "type": "concept",
+   "title": "Reinforcement learning: rewards and penalties",
+   "body": "The third kind learns by **doing**. The model acts, gets a **reward** or a **penalty**, and gradually favours the actions that lead to rewards, like a dog learning to sit for a treat.\n\nGames are the classic case. A chess or Go program may only find out at the end whether it won, so it learns to estimate how much each move raises or lowers its chance of winning, over thousands of games.\n\nDeepMind's **AlphaGo** combined this with other deep learning techniques. In March 2016 it beat Lee Sedol, one of the strongest Go players, 4–1. In May 2017 it beat the world number one, Ke Jie, 3–0. Go has more possible board positions than there are atoms in the universe, far too many to program by hand.",
+   "source": "iOS course · Reinforcement Learning",
+   "takeaway": "Reinforcement learning improves by trial, reward and penalty; AlphaGo used it to beat the world's best Go players in 2016 and 2017.",
+   "watch": [
+    {
+     "t": "iOS · Reinforcement Learning",
+     "url": "https://www.udemy.com/course/ios-13-app-development-bootcamp/learn/lecture/16260954"
+    }
+   ]
+  },
+  {
+   "id": "b2-ml-10",
+   "unit": "learning",
+   "type": "quiz",
+   "title": "Which kind of learning?",
+   "body": "You give a model 50,000 news articles with no labels and ask it to sort them into groups of similar stories. Which kind of learning is that?",
+   "options": [
+    "Supervised classification",
+    "Supervised regression",
+    "Unsupervised clustering",
+    "Reinforcement learning"
+   ],
+   "answer": 2,
+   "explain": "There are no labels, and the goal is to find groups that already exist in the data: **unsupervised clustering**. If each article came tagged “sport” or “politics” and you wanted new articles tagged the same way, that would be supervised classification."
+  },
+  {
+   "id": "b2-ml-11",
+   "unit": "learning",
+   "type": "hood",
+   "title": "A model is just numbers",
+   "body": "There's no magic inside a model. It's a calculation with lots of adjustable numbers called **weights**, like the cut-off t on the spam card, but thousands or billions of them.\n\n**Training** nudges those numbers, over and over, so the model's answers on the examples get a little less wrong each time. That takes many passes over a lot of data, which is why training is slow and expensive, and why Big O comes back here.\n\nOnce trained, the weights are fixed and **using** the model is fast. That's what runs on your iPhone with Apple's **Core ML**.\n\nThe same model design can learn completely different jobs. Train a classifier on handwritten digits and it reads numbers; train the same design on emails labelled spam or not, and it filters spam. Only the data changed.",
+   "takeaway": "A model is a calculation with adjustable weights; training tunes them on examples, and the same design learns different jobs from different data."
+  },
+  {
+   "id": "b2-ml-12",
+   "unit": "learning",
+   "type": "concept",
+   "title": "Learning vs memorising",
+   "body": "A model can score perfectly on its training examples and still be useless. If it has effectively memorised them, it fails the moment it sees something new. That's called **overfitting**, the model version of learning exam answers by heart.\n\nThat's why you always keep some labelled examples back as **test data** and never train on them. How well the model does on those is the honest score.\n\nIn the spam example, a rule like “exactly 7 links means not spam” would fix the newsletter, but it's memorising one email, not learning about spam.",
+   "takeaway": "A model that only memorises its training data fails on new data; always judge it on test examples it never trained on.",
+   "recall": {
+    "q": "Why do you hold back test data that the model never trains on?",
+    "a": "To check it learned the pattern rather than memorising the training examples (overfitting); the test score is the honest one."
+   }
+  },
+  {
+   "id": "b2-ml-13",
+   "unit": "learning",
+   "type": "concept",
+   "title": "Where you've met it",
+   "body": "Machine learning is already in your day:\n\n- The **spam folder**, learning every time someone reports a message\n- **Face ID** recognising you in different light and with glasses\n- Searching your **Photos** for “dog” and finding dogs nobody tagged\n- **Keyboard suggestions** for your next word\n- The **chatbots** in the Scrimba AI Engineer path, which are giant learned models\n\nLater in the iOS course you'll build the **Hotdog app**: point the camera at food and a model trained on labelled photos says whether it's a hot dog. Training your own model with Create ML comes in the models concept.",
+   "takeaway": "Spam filters, Face ID, photo search, keyboard suggestions and chatbots all run on learned models."
+  },
+  {
+   "id": "b2-ml-14",
+   "unit": "learning",
+   "type": "concept",
+   "title": "It finds patterns, it doesn't understand",
+   "body": "It's tempting to say a model “knows” what a cat is. It doesn't. It has tuned its numbers until certain pixel patterns produce the output “cat”.\n\nThat's why it can be confidently wrong on something unusual, like a cat-shaped burrito, and why it picks up patterns nobody intended, like Amazon's model did.\n\nSo treat a model's output as a very good guess shaped entirely by its training data, and ask what that data might be missing.",
+   "takeaway": "A model matches statistical patterns from its data; it doesn't understand, so its blind spots come from what the data lacked."
+  },
+  {
+   "id": "b2-ml-15",
+   "unit": "learning",
+   "type": "concept",
+   "title": "Batch 2 done: what's next",
+   "body": "This batch took you from reading raw bytes in hex, to predicting which code will survive big data, to how those bytes cross the planet as packets, to how a computer can learn from examples.\n\nLearning from data returns later with vectors and similarity, how models are trained, and how large language models work.\n\nNext batch: **floating-point numbers** (why 0.1 + 0.2 isn't exactly 0.3), **RAM and memory addresses**, **the stack and the heap**, and **compiled vs interpreted code**.",
+   "takeaway": "Batch 2 covered hex, Big O, packets and learning from data; batch 3 starts with floating-point numbers and memory."
+  },
+  {
+   "id": "b2-ex-105",
+   "unit": "learning",
+   "type": "ex",
+   "title": "Teach a program to find its own rule",
+   "ex": {
+    "key": "PROB-105",
+    "format": "problem",
+    "where": "VS Code · JavaScript (or a Swift playground)",
+    "time": "30 min",
+    "context": "Purpose: do the smallest possible piece of machine learning by hand, so “training a model” stops being mysterious.",
+    "task": "Write `learnThreshold(examples)`. Each example is `{ value, label }`, where label is true or false. Try every possible cut-off t and return the one where “value > t means true” makes the fewest mistakes. Then write `accuracy(t, examples)` and score your t on a separate test set it never saw.",
+    "examples": "const train = [\n  { value: 0,  label: false },\n  { value: 2,  label: false },\n  { value: 3,  label: false },\n  { value: 8,  label: true },\n  { value: 9,  label: true },\n  { value: 12, label: true }]\n\nlearnThreshold(train)  // → 3",
+    "constraints": [
+     "Only try cut-offs that are values in the data",
+     "If two cut-offs tie, return the smaller one"
+    ],
+    "think": [
+     "Which cut-offs are actually worth trying?",
+     "What's the Big O of trying every cut-off against every example?"
+    ],
+    "hints": [
+     "Sort the values; a useful cut-off is any value in the list.",
+     "Count mistakes with a loop; keep the best t seen so far."
+    ],
+    "stretch": "Make your own test set where the learned t scores badly. What does that tell you about the training examples?"
    }
   }
  ]
