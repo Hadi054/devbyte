@@ -284,8 +284,24 @@
    "unit": "overflow",
    "type": "concept",
    "title": "Every number gets a fixed-size box",
-   "body": "Memory isn't infinite, so a program decides up front how many bits each number gets: 8, 16, 32 or 64.\n\nBigger boxes can hold bigger numbers but waste memory and take longer to move around. Smaller boxes are cheap but run out. Choosing a size is a bet on how big the number will ever get.",
-   "takeaway": "Each number gets a fixed number of bits, chosen as a trade-off between range and memory."
+   "body": "Memory isn't infinite, so every number gets a fixed number of bits, decided before the program runs: 8, 16, 32 or 64.\n\nBigger boxes hold bigger numbers but use more memory and take longer to move around. Smaller ones are cheap but run out. Choosing a size is a bet on how big the number will ever get.\n\nLanguages handle the choice differently:\n\n- **C** makes you name a type for every variable, and `sizeof(int)` tells you how many bytes it takes. On a Mac an `int` is 4 bytes and a `long` is 8, but other machines can differ, so you check rather than assume.\n- **Swift** gives you a sensible default, `Int`, which is 64 bits on an iPhone, plus exact sizes like `Int8` and `Int32` when you need them. `MemoryLayout<Int>.size` is Swift's `sizeof`.\n- **JavaScript** chooses for you: every number is the same 8-byte box.\n\nThe table at the bottom shows the common sizes.",
+   "takeaway": "Every number gets a fixed number of bits; C makes you choose, Swift has a 64-bit default, JavaScript uses 8 bytes for all numbers.",
+   "code": "             bytes  bits\nC char         1      8\nC int          4     32\nC long         8     64\nSwift Int8     1      8\nSwift Int      8     64\nJS number      8     64\nBuffer byte    1      8",
+   "source": "Node.js course · Learning C - Static Types & Our Memory",
+   "recall": {
+    "q": "How do you find out how many bytes a type takes, in C and in Swift?",
+    "a": "sizeof(type) in C, MemoryLayout<Type>.size in Swift. Sizes can differ between machines, so check rather than assume."
+   },
+   "watch": [
+    {
+     "t": "Node · Learning C - Static Types & Our Memory",
+     "url": "https://www.udemy.com/course/understanding-nodejs-core-concepts/learn/lecture/42335688"
+    },
+    {
+     "t": "Node · Using a Programming Calculator",
+     "url": "https://www.udemy.com/course/understanding-nodejs-core-concepts/learn/lecture/40181214"
+    }
+   ]
   },
   {
    "id": "b1-ovf-03",
@@ -301,6 +317,30 @@
    "important": true
   },
   {
+   "id": "b1-ovf-03b",
+   "unit": "overflow",
+   "type": "concept",
+   "title": "Signed or unsigned: the U in UInt8",
+   "body": "A type also decides whether it spends bits on negative numbers.\n\nAn **unsigned** type uses every pattern for 0 and up, so 8 bits give 0 to 255. A **signed** type gives half its patterns to negatives, so 8 bits give −128 to 127. Same 256 values, shifted window.\n\nYou can spot unsigned types by a **U**: Swift's `UInt8` and `UInt`, Node's `readUInt8`, C's `unsigned int`. C's `size_t`, used for sizes and lengths, is unsigned too, because a size can never be negative.\n\nEach element of a Node Buffer is an unsigned byte. That's why the Node course asks “what's the smallest and largest value one element can hold?” and the answer is 0 and 255: all bits off, all bits on.\n\nSwift's own advice is to use plain `Int` even for values that are never negative, and reach for `UInt` only when you specifically need it, so numbers from different places combine without conversions.",
+   "code": "UInt8      0 … 255\nInt8    −128 … 127\nUInt32     0 … 4,294,967,295\nInt32   −2,147,483,648\n          … 2,147,483,647",
+   "source": "Node.js course · Learning C - Static Types & Our Memory",
+   "takeaway": "Unsigned types (a U in the name) use every bit pattern for 0 and up; signed types give half the range to negatives.",
+   "recall": {
+    "q": "What are the ranges of UInt8 and Int8?",
+    "a": "UInt8: 0 to 255. Int8: −128 to 127. Both have 256 values; signed shifts half of them below zero."
+   },
+   "watch": [
+    {
+     "t": "Node · Buffers in Action",
+     "url": "https://www.udemy.com/course/understanding-nodejs-core-concepts/learn/lecture/40181222"
+    },
+    {
+     "t": "Node · Learning C - Static Types & Our Memory",
+     "url": "https://www.udemy.com/course/understanding-nodejs-core-concepts/learn/lecture/42335688"
+    }
+   ]
+  },
+  {
    "id": "b1-ovf-04",
    "unit": "overflow",
    "type": "concept",
@@ -312,6 +352,27 @@
     "a": "One bit is used for the sign (two's complement), leaving 2³¹ − 1 as the largest positive value."
    },
    "important": true
+  },
+  {
+   "id": "b1-ovf-04b",
+   "unit": "overflow",
+   "type": "concept",
+   "title": "Flip and add one: reading a negative byte by hand",
+   "body": "In the Node course's Buffer lesson, the teacher writes −34 into one byte of a Buffer and reads it back as **222**. It looks like a bug. It isn't.\n\nThe bits were stored as a signed number but read as unsigned. You can decode them by hand:\n\n- 222 is `11011110`. The top bit is 1, so read as signed, it's negative.\n- Flip every bit: `00100001`, which is 33.\n- Add one: 34. So the bits mean **−34**.\n\nThe other direction works the same way. 34 is `00100010`; flip it to `11011101`, add one to get `11011110`, which is 222 when read as unsigned.\n\nYou won't decode by hand in real code. Node's Buffer has methods that name the size and the sign: `writeInt8` and `readUInt8`, up to `writeInt16LE`, `readUInt32BE` and `writeBigInt64LE`. LE and BE say which byte comes first, which comes up in the RAM concept. The code at the bottom shows one byte read both ways.",
+   "code": "const buf = Buffer.alloc(1)\nbuf[0] = -34          // unsigned\nbuf[0]                // 222\nbuf.writeInt8(-34, 0) // signed\nbuf.readInt8(0)       // -34\nbuf.readUInt8(0)      // 222",
+   "source": "Node.js course · Buffers in Action",
+   "takeaway": "To read a two's-complement negative by hand, flip every bit and add one; Buffer's readInt8 and readUInt8 read the same byte as signed or unsigned.",
+   "recall": {
+    "q": "One byte reads 222 as unsigned. What is it as a signed 8-bit number, and how do you work it out?",
+    "a": "−34. 222 = 11011110; the top bit is 1, so it's negative. Flip the bits to get 00100001 (33), add one to get 34, so it's −34."
+   },
+   "important": true,
+   "watch": [
+    {
+     "t": "Node · Buffers in Action",
+     "url": "https://www.udemy.com/course/understanding-nodejs-core-concepts/learn/lecture/40181222"
+    }
+   ]
   },
   {
    "id": "b1-ovf-05",
@@ -348,6 +409,21 @@
    "title": "One add instruction, two readings",
    "body": "The CPU doesn't know whether a number is signed. It adds the bits the same way either time.\n\n`11111111 + 00000001` gives `00000000` with a carry bit falling off the end. Read as unsigned, that was 255 + 1. Read as signed, it was −1 + 1 = 0, which is correct.\n\nThat's the beauty of two's complement: one adder circuit works for both.",
    "takeaway": "The CPU adds bits the same way for signed and unsigned numbers; only the interpretation differs."
+  },
+  {
+   "id": "b1-ovf-07b",
+   "unit": "overflow",
+   "type": "quiz",
+   "title": "All ones",
+   "body": "A Buffer byte holds `0xFF`. What does `buf.readInt8(0)` return?",
+   "options": [
+    "255",
+    "-1",
+    "-127",
+    "0"
+   ],
+   "answer": 1,
+   "explain": "`0xFF` is `11111111`. Read as signed, the top bit makes it negative. Flip the bits to get `00000000`, add one to get 1, so it's **−1**. `readUInt8` would give 255: same bits, different reading."
   },
   {
    "id": "b1-ovf-08",
@@ -404,7 +480,7 @@
      "Overflow happens exactly when the true sum is outside −128 to 127.",
      "Wrap by adding or subtracting 256 until the value is back in range."
     ],
-    "stretch": "Check your answers against `Int8Array` in JS and against `Int8(a) &+ Int8(b)` and `addingReportingOverflow` in Swift."
+    "stretch": "Check your answers against `Int8Array` in JS and against `Int8(a) &+ Int8(b)` and `addingReportingOverflow` in Swift. In Node, check them with a one-byte Buffer: `writeInt8` the wrapped value, then compare `readInt8` and `readUInt8`."
    }
   },
   {
