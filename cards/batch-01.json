@@ -578,6 +578,29 @@
    "important": true
   },
   {
+   "id": "b1-typ-08b",
+   "unit": "types",
+   "type": "concept",
+   "title": "What TypeScript can and can't catch",
+   "body": "TypeScript's job is **type errors**: using a value as something it isn't. Calling a method on a number, reading a property of something that might be `undefined`, passing a string where a number belongs. Those are the bugs that crash apps.\n\nIt can't catch **logic errors**. If you add tax twice, or sort the wrong way, the types are all fine and TypeScript stays quiet.\n\nTwo more things to know from the course:\n\n- The checking happens as you type, in the editor. That also powers better autocomplete and safe renames across files.\n- By default TypeScript still produces JavaScript, and the code still runs, even when it has reported errors. The red squiggles are warnings you're expected to fix; a project can be set up to refuse to build until you do.",
+   "source": "Scrimba Backend · TypeScript · Introduction; Move code to TS",
+   "takeaway": "TypeScript catches type errors, not logic errors, and by default your code still runs even when it reports them.",
+   "recall": {
+    "q": "Name one kind of bug TypeScript catches and one it can't.",
+    "a": "Catches type errors, like calling a string method on a number or using a value that might be undefined. Can't catch logic errors, like adding tax twice."
+   },
+   "watch": [
+    {
+     "t": "Scrimba · TypeScript Introduction",
+     "url": "https://scrimba.com/backend-path-c0tbi0l98f/~06cm"
+    },
+    {
+     "t": "Scrimba · Move code to TS",
+     "url": "https://scrimba.com/backend-path-c0tbi0l98f/~024s"
+    }
+   ]
+  },
+  {
    "id": "b1-typ-09",
    "unit": "types",
    "type": "concept",
@@ -618,8 +641,8 @@
    "unit": "types",
    "type": "concept",
    "title": "Rename .js to .ts and bugs appear",
-   "body": "Just renaming the file to `index.ts` makes TypeScript start reading your code, even before you write a single type.\n\nIt immediately flags a `const` being reassigned and a string id passed where a number is compared. The instructor's tip: always hover over red squiggles. The pop-up explains the problem.",
-   "takeaway": "Even untyped code gets checked once it's a .ts file; hover red squiggles to read the explanation.",
+   "body": "Just renaming the file to `index.ts` makes TypeScript start reading your code, before you write a single type.\n\nIn the pizza app it immediately flags two real bugs: a `const` that the code later reassigns, and a pizza looked up with `.find()` that might be `undefined` when the name isn't on the menu.\n\nIt doesn't catch everything yet. Passing the string `\"1\"` as an order id slips through, because TypeScript doesn't know what type that parameter should be. That's fixed in a moment, once you tell it.\n\nThe instructor's habit worth copying: hover over every red squiggle. The pop-up explains the problem in words. TypeScript isn't adding bugs; it's showing you the ones that were already there.",
+   "takeaway": "A .ts file gets checked even with no types written, but TypeScript only catches what it can work out; parameters still need types.",
    "source": "Scrimba Backend · TypeScript · Move code to TS",
    "watch": [
     {
@@ -661,6 +684,31 @@
     {
      "t": "Scrimba · Obligatory types basics lesson",
      "url": "https://scrimba.com/backend-path-c0tbi0l98f/~0gn"
+    }
+   ]
+  },
+  {
+   "id": "b1-typ-11b",
+   "unit": "types",
+   "type": "concept",
+   "title": "Parameters can't be inferred",
+   "body": "TypeScript infers a variable's type from the value you give it. A function parameter has no value until someone calls the function, so there's nothing to infer from. TypeScript marks it with “parameter implicitly has an `any` type”.\n\nThat's why the string order id slipped through earlier. `completeOrder(orderId)` accepted anything, so `completeOrder(\"1\")` looked fine.\n\nAdd one annotation, `orderId: number`, and the call `completeOrder(\"1\")` is flagged at once: a string isn't assignable to a number. Fix the call, and that crash is gone before the code ever runs.\n\nThe rule of thumb: let inference handle variables with values, and always type function parameters.",
+   "code": "function completeOrder(\n  orderId: number) { … }\ncompleteOrder(\"1\")  // ❌ not a number\ncompleteOrder(1)    // ✅",
+   "source": "Scrimba Backend · TypeScript · Obligatory types basics lesson; Add type to orderId",
+   "takeaway": "Variables get their type from their value; parameters have no value yet, so always annotate them.",
+   "recall": {
+    "q": "Why must you write types for function parameters even though TypeScript infers variable types?",
+    "a": "A parameter has no value until the function is called, so there's nothing to infer from; without a type it's treated as any."
+   },
+   "important": true,
+   "watch": [
+    {
+     "t": "Scrimba · Obligatory types basics lesson",
+     "url": "https://scrimba.com/backend-path-c0tbi0l98f/~0gn"
+    },
+    {
+     "t": "Scrimba · Add type to orderId",
+     "url": "https://scrimba.com/backend-path-c0tbi0l98f/~0zio"
     }
    ]
   },
@@ -709,7 +757,7 @@
    "unit": "types",
    "type": "concept",
    "title": "Your own types for objects",
-   "body": "For objects, you describe the shape once and reuse it. It costs a few lines but every object of that type is now checked: misspell a property or forget one and TypeScript tells you.",
+   "body": "For objects, you describe the shape once with the `type` keyword and reuse it. By convention, type names start with a capital letter.\n\nIt costs a few lines, but every object of that type is now checked. In the course's example, two people objects were written as `isStudent` and `isstudent`. Plain JavaScript was happy; once both are typed as `Person`, TypeScript flags the odd one out.\n\nInside an object type you can separate properties with commas, semicolons or nothing at all. Pick one and stay consistent.\n\n`type` also works for simple aliases like `type Food = string`, though that becomes useful only later, with unions.",
    "code": "type Person = {\n  name: string\n  age: number\n  isStudent: boolean\n}\nlet person1: Person = { name: \"Joe\", age: 42, isStudent: true }",
    "takeaway": "A `type` alias describes an object's shape once so every object of that type is checked.",
    "source": "Scrimba Backend · TypeScript · Defining Custom Types",
@@ -717,6 +765,21 @@
     {
      "t": "Scrimba · Defining Custom Types",
      "url": "https://scrimba.com/backend-path-c0tbi0l98f/~05tb"
+    }
+   ]
+  },
+  {
+   "id": "b1-typ-12b",
+   "unit": "types",
+   "type": "concept",
+   "title": "cost or price? Types catch typos in shapes",
+   "body": "The course creates a `Pizza` type with `name` and `price`, then types the `addNewPizza` parameter as `Pizza`.\n\nInstantly, three lines further down light up. The pizzas being added were written with `cost`, not `price`. TypeScript's message: an object literal may only specify known properties, and `cost` doesn't exist in type `Pizza`.\n\nPlain JavaScript had been running this happily. The menu quietly ended up with some pizzas that had a `price` and some that had a `cost`, a mixed-up array waiting to crash something later. One small type definition found it.",
+   "source": "Scrimba Backend · TypeScript · Adding a Pizza type",
+   "takeaway": "Typing a parameter with your object type catches misspelled or unknown properties the moment you write them.",
+   "watch": [
+    {
+     "t": "Scrimba · Adding a Pizza type",
+     "url": "https://scrimba.com/backend-path-c0tbi0l98f/~04xr"
     }
    ]
   },
@@ -765,7 +828,7 @@
    "unit": "types",
    "type": "concept",
    "title": "Nested and optional properties",
-   "body": "A type can contain other types: give `address` its own `Address` type and use it inside `Person`.\n\nA `?` after a property name makes it optional: the object is valid with or without it. You'll see how to handle maybe-missing values safely in the next concept.",
+   "body": "A type can contain other types. You can write the nested shape inline, or give it its own name. Pull it out into its own `Address` type when you'll reuse it elsewhere; keep it inline when it only ever lives inside `Person`.\n\nA `?` after a property name makes it optional: the object is valid with or without it.\n\nEvery bit of flexibility costs some safety. In the course, a function prints `person.address.street`, a person without an address comes along, and the app crashes with “cannot read properties of undefined”. Making something optional is fine; just ask first whether it really needs to be. Handling maybe-missing values safely is the next concept.",
    "code": "type Address = { street: string; city: string }\ntype Person = {\n  name: string\n  address?: Address   // optional\n}",
    "takeaway": "Types can nest other types, and `prop?:` marks a property as optional.",
    "source": "Scrimba Backend · TypeScript · Nested object types, Optional properties",
@@ -805,7 +868,7 @@
    "unit": "types",
    "type": "concept",
    "title": "Typing arrays",
-   "body": "Add `[]` after a type to mean “an array of these”. TypeScript can often infer it, but writing it makes intent clear, especially for arrays that start empty.",
+   "body": "Add `[]` after a type to mean “an array of these”. Push the wrong kind of value in, or start the array with one, and TypeScript complains.\n\nFor arrays of simple values, inference already gets it right. For arrays of your own objects, write the type. TypeScript would otherwise infer the bare object shape instead of `Person`, and an array that starts empty gives it nothing to infer from.\n\nYou'll also see `Array<Person>`, which means exactly the same thing. The angle brackets are **generics**, coming in a later concept.",
    "code": "let people: Person[] = [person1, person2]\nlet orderQueue: Order[] = []   // empty, so infer can't help",
    "takeaway": "`Type[]` means an array of that type; write it explicitly for arrays that start empty.",
    "source": "Scrimba Backend · TypeScript · Typing arrays",
@@ -876,8 +939,8 @@
    "unit": "types",
    "type": "concept",
    "title": "Function return types, void and any",
-   "body": "- Write a return type after the parameters: `function getPizza(): Pizza`.\n- `void` means a function returns nothing useful, like `addNewPizza`, which just pushes.\n- `any` switches checking off completely. The course's one rule: **don't use it**. If you truly don't know a type, `unknown` is the safe choice; it's covered later.",
-   "takeaway": "Annotate return types, use `void` for no result, and avoid `any`, which disables checking.",
+   "body": "- **Return types** go after the parameters: `function getPizza(): Pizza`. TypeScript can often infer them, so why write them? Because they protect refactors. If someone later changes the function to return `user.username` instead of `user`, the declared type makes that an error, instead of silently breaking every caller.\n- A function that may not find anything can say so: `getPizzaDetail(): Pizza | undefined`. The `|` reads as “or”.\n- `void` means a function returns nothing useful, like `addNewPizza`, which just pushes onto the menu.\n- `any` switches checking off for that value. The course's rule is simply **don't use it**. The one fair exception is a temporary escape hatch while converting a big JavaScript project. If you truly don't know a type, `unknown` is the safe choice, covered later.",
+   "takeaway": "Declare return types to protect refactors, use void for no result, and avoid any, which turns checking off.",
    "recall": {
     "q": "Why should you avoid `any` in TypeScript?",
     "a": "It turns off type checking for that value, so TypeScript can no longer catch mistakes with it."
@@ -897,6 +960,22 @@
      "t": "Scrimba · TS-specific types: any",
      "url": "https://scrimba.com/backend-path-c0tbi0l98f/~02mp"
     },
+    {
+     "t": "Scrimba · Be explicit whenever you can",
+     "url": "https://scrimba.com/backend-path-c0tbi0l98f/~03ua"
+    }
+   ]
+  },
+  {
+   "id": "b1-typ-16b",
+   "unit": "types",
+   "type": "concept",
+   "title": "When plain JavaScript calls your TypeScript",
+   "body": "TypeScript's checks only protect code that TypeScript compiles. In the course, `getPizzaDetail` is exported and imported into a plain `.js` file, which calls `getPizzaDetail(false)`. No warning appears, because JavaScript files aren't checked.\n\nThe fix is to be explicit inside the function too: check the value while the program runs and fail clearly.\n\nThis is the same lesson as types disappearing: the compiler checks your code, but anything arriving from outside, another JS file, an API, a form, still needs checking at runtime.",
+   "code": "if (typeof id === \"number\") { … }\nelse if (typeof id === \"string\") { … }\nelse throw new TypeError(\n  \"id must be a string or number\")",
+   "source": "Scrimba Backend · TypeScript · Be explicit whenever you can",
+   "takeaway": "TypeScript can't protect calls from plain JavaScript, so check inputs at runtime and throw a clear TypeError.",
+   "watch": [
     {
      "t": "Scrimba · Be explicit whenever you can",
      "url": "https://scrimba.com/backend-path-c0tbi0l98f/~03ua"
@@ -928,7 +1007,7 @@
    "unit": "types",
    "type": "concept",
    "title": "Partial and Omit: types from types",
-   "body": "**Utility types** build new types from existing ones:\n\n- `Partial<User>` makes every property optional, perfect for an update that changes only some fields.\n- `Omit<Pizza, \"id\">` is a Pizza without its id, perfect for “new pizza, id not assigned yet”.",
+   "body": "**Utility types** build new types from existing ones. Think of them as functions that take a type and return a new one; the angle brackets hold the input type.\n\n- `Partial<User>` makes every property optional. It's perfect for an update that changes only some fields, and saves you copying every property with a `?`.\n- `Omit<Pizza, \"id\">` is a Pizza without its `id`. Use it when everything else is still required, like a new pizza whose id the function assigns. Partial would wrongly let callers leave out the name or price too.\n- Omit can drop several keys at once: `Omit<User, \"id\" | \"username\">`.\n\nTypeScript ships many more; its documentation has one page listing them all.",
    "code": "function updateUser(id: number, updates: Partial<User>) { … }\nfunction addNewPizza(p: Omit<Pizza, \"id\">): Pizza { … }",
    "takeaway": "`Partial<T>` makes all properties optional; `Omit<T, \"key\">` removes properties from a type.",
    "recall": {
@@ -1013,7 +1092,7 @@
    "unit": "types",
    "type": "concept",
    "title": "Swift naming, comments and interpolation",
-   "body": "Swift's style, compared with JavaScript:\n\n- Variables and functions use `camelCase`; types use `UpperCamelCase`, the same as JS.\n- Comments are `//` and `/* */`, the same.\n- Instead of JS's template literal `` `Hi ${name}` ``, Swift writes `\"Hi \\(name)\"`.",
+   "body": "Swift's style, compared with JavaScript:\n\n- Variables and functions use `camelCase`; types use `UpperCamelCase`, the same as JS.\n- Comments are `//` and `/* */`, the same. In Xcode, ⌘ / comments or uncomments the current line.\n- You'll meet other styles elsewhere: `snake_case` in many file names and `kebab-case` in web URLs and CSS. Swift code itself sticks to camelCase.\n- Instead of JS's template literal `` `Hi ${name}` ``, Swift writes `\"Hi \\(name)\"`.",
    "code": "let firstName = \"Nura\"\nprint(\"Hello, \\(firstName)!\")   // Hello, Nura!",
    "takeaway": "Swift uses camelCase like JS, and `\\(value)` inside a string where JS uses `${value}`.",
    "source": "iOS course · [Swift Deep Dive] Naming Conventions, Commenting and String Interpolation",
@@ -1082,10 +1161,30 @@
    "unit": "types",
    "type": "concept",
    "title": "let: constants by default",
-   "body": "`let` declares a constant: set once, never changed. Swift's style is to use `let` everywhere you can, and Xcode even warns when a `var` is never changed.\n\nNote the trap if you come from JS: Swift's `let` is like JS's `const`, not JS's `let`.",
+   "body": "`let` declares a constant: set once, never changed. Swift's style is to use `let` everywhere you can, and Xcode even warns when a `var` is never changed.\n\nNote the trap if you come from JS: Swift's `let` is like JS's `const`, not JS's `let`.\n\nWhen Xcode warns “variable was never mutated”, the small white dot on the warning means it offers a **Fix**. Read what the fix will do before you click it, so you know why it's right.",
    "code": "let maxLives = 3\nmaxLives = 4   // ❌ cannot assign to a let constant",
    "takeaway": "Swift's `let` means constant (like JS `const`); prefer it whenever a value won't change.",
    "source": "iOS course · [Swift Deep Dive] Constants, the Range Operator and Randomisation",
+   "watch": [
+    {
+     "t": "iOS · Constants, the Range Operator and Randomisation",
+     "url": "https://www.udemy.com/course/ios-13-app-development-bootcamp/learn/lecture/16251716"
+    }
+   ]
+  },
+  {
+   "id": "b1-swf-05b",
+   "unit": "types",
+   "type": "concept",
+   "title": "Swift's basic types: String, Int, Double, Bool",
+   "body": "The iOS course's cheat sheet lists the types you'll use most:\n\n- **String**: text, in double quotes. Join strings with `+`.\n- **Int**: whole numbers, positive or negative.\n- **Float** and **Double**: numbers with a decimal point. A Double is twice the size of a Float, so it keeps more digits: at least 15 significant digits, against as few as 6 for a Float. Swift infers `Double` for `12.0`, and Apple recommends Double unless you need Float.\n- **Bool**: only `true` or `false`.\n\nJavaScript has a single `number` type that works like Swift's Double. Swift makes you choose, and won't mix an Int and a Double in one sum without converting.",
+   "code": "let name: String = \"Nura\"\nlet dice: Int = 6\nlet price: Double = 12.5\nlet isVeg: Bool = true\nlet total = Double(dice) * price   // convert first",
+   "source": "iOS course · [Swift Deep Dive] Constants, the Range Operator and Randomisation",
+   "takeaway": "Swift's everyday types are String, Int, Double (or the smaller Float) and Bool, and it won't mix number types without a conversion.",
+   "recall": {
+    "q": "What's the difference between Swift's Float and Double?",
+    "a": "Double is 64 bits and keeps at least 15 significant digits; Float is 32 bits and may keep only 6. Swift infers Double for decimals."
+   },
    "watch": [
     {
      "t": "iOS · Constants, the Range Operator and Randomisation",
@@ -1098,7 +1197,7 @@
    "unit": "types",
    "type": "concept",
    "title": "Ranges and random numbers",
-   "body": "Swift has two range operators:\n\n- `1...6` is closed: 1 to 6 including 6\n- `0..<6` is half-open: 0 to 5, perfect for array indexes\n\nRandom values come straight from the type: `Int.random(in: 1...6)`. For the dice pictures in Dicee you could also use `diceImages.randomElement()`, which, interestingly, returns an optional. You'll see why next concept.",
+   "body": "Swift has two range operators:\n\n- `1...6` is closed: 1 to 6 including 6\n- `0..<6` is half-open: 0 to 5, perfect for array indexes\n\nRandom values come straight from the type: `Int.random(in: 1...6)`, `Double.random(in: 0..<1)` or `Bool.random()`. Arrays have `.shuffle()` to mix their order. For the dice pictures in Dicee you could also use `diceImages.randomElement()`, which, interestingly, returns an optional. You'll see why next concept.\n\nThe dice code also uses shortcuts for updating a number: `n += 1` means `n = n + 1`, and `-=`, `*=` and `/=` work the same way.",
    "code": "let roll = Int.random(in: 1...6)\nlet face = diceImages[Int.random(in: 0..<diceImages.count)]",
    "takeaway": "`a...b` includes b, `a..<b` stops before it; types offer `.random(in:)`.",
    "source": "iOS course · How to Randomise the Dice Images; Constants, the Range Operator and Randomisation",
@@ -1130,6 +1229,37 @@
    ]
   },
   {
+   "id": "b1-swf-07b",
+   "unit": "types",
+   "type": "concept",
+   "title": "else if: the first true branch wins",
+   "body": "Real decisions often have more than two outcomes. Chain them with `else if`, and finish with `else` to catch everything left.\n\nSwift checks the conditions from the top and runs **only the first one that's true**, then skips the rest. With a score of 85, only “Distinction” prints, even though 85 is also above 50.\n\nReplace the `else if` with a plain `if` and the meaning changes: each `if` is checked on its own, so 85 would print “Distinction” and then “Pass”.\n\nThe pieces you build conditions from: `==` compares (a single `=` assigns), `!=`, `>`, `<`, `>=`, `<=`, and you combine them with `&&` (and), `||` (or) and `!` (not).",
+   "code": "if score > 80 {\n  print(\"Distinction\")\n} else if score > 50 {\n  print(\"Pass\")\n} else {\n  print(\"Try again\")\n}",
+   "source": "iOS course · [Swift Deep Dive] If-Else Control Flow",
+   "takeaway": "In an if / else if / else chain only the first true branch runs; separate ifs are each checked on their own.",
+   "watch": [
+    {
+     "t": "iOS · [Swift Deep Dive] If-Else Control Flow",
+     "url": "https://www.udemy.com/course/ios-13-app-development-bootcamp/learn/lecture/16252798"
+    }
+   ]
+  },
+  {
+   "id": "b1-swf-07c",
+   "unit": "types",
+   "type": "quiz",
+   "title": "Two ifs or else if?",
+   "body": "`score` is 85. This code has two separate `if` statements, no `else`:\n\n`if score > 80 { print(\"A\") }`\n`if score > 40 { print(\"B\") }`\n\nWhat prints?",
+   "options": [
+    "A",
+    "B",
+    "A then B",
+    "Nothing"
+   ],
+   "answer": 2,
+   "explain": "Two separate `if`s are each checked. 85 > 80 prints **A**, and 85 > 40 prints **B** too. With `else if`, only A would print, because the chain stops at the first true branch."
+  },
+  {
    "id": "b1-swf-08",
    "unit": "types",
    "type": "concept",
@@ -1138,6 +1268,22 @@
    "code": "for i in 1...3 { print(i) }          // 1 2 3\nfor name in names { print(name) }\nwhile lives > 0 { lives -= 1 }",
    "takeaway": "Swift uses for-in over ranges and collections, plus while loops; no C-style for loop.",
    "source": "iOS course · [Swift Deep Dive] Loops",
+   "watch": [
+    {
+     "t": "iOS · [Swift Deep Dive] Loops",
+     "url": "https://www.udemy.com/course/ios-13-app-development-bootcamp/learn/lecture/16813270"
+    }
+   ]
+  },
+  {
+   "id": "b1-swf-08b",
+   "unit": "types",
+   "type": "concept",
+   "title": "What for-in can walk through",
+   "body": "A for-in loop works on any sequence, and each kind behaves a little differently:\n\n- **Array**: items in the order you put them in.\n- **Set**: a collection with no duplicates and **no guaranteed order**. It's faster for some jobs, but don't rely on the order you'll get back. More on why in the hash maps concept.\n- **Dictionary**: key–value pairs. Each step gives you one pair, with `.key` and `.value`.\n- **String**: one character at a time.\n- **Range**: `1...5` runs five times, `1..<5` four times.\n\nIf you don't need the value, write `_`: `for _ in 1...3` just repeats three times.\n\nA `while` loop runs until its condition turns false. If it never does, you get an **infinite loop**, which freezes the app. Prefer for-in when you know what you're looping over.",
+   "code": "for (name, phone) in contacts { … }\nfor letter in \"Hi\" { print(letter) }\nfor _ in 1...3 { print(\"Hello\") }",
+   "source": "iOS course · [Swift Deep Dive] Loops",
+   "takeaway": "for-in walks arrays in order, sets in no fixed order, dictionaries as key–value pairs, strings by character; use _ when you don't need the value.",
    "watch": [
     {
      "t": "iOS · [Swift Deep Dive] Loops",
