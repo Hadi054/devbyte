@@ -85,6 +85,7 @@ pre.code{margin:0;padding:14px;border-radius:14px;background:#00000059;color:#e8
 .readout div{background:#ffffff14;border-radius:12px;padding:8px 4px}
 .readout b{display:block;font:800 24px "Red Hat Display",sans-serif}
 .readout span{font-size:12px;color:#c9d3f2}
+.nibs{display:grid;grid-template-columns:1fr 1fr;gap:14px}.nib{display:grid;gap:6px}.nib .bits{grid-template-columns:repeat(4,minmax(0,1fr))}.hexd{display:block;text-align:center;font:800 34px "Red Hat Display",sans-serif;color:#ffd166;background:#ffffff14;border-radius:12px;padding:2px 0}.readout.r2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .scales{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:end;text-align:center;font-size:13px;color:#c9d3f2}
 .grid{display:grid;aspect-ratio:1;border-radius:6px;overflow:hidden;gap:1px;background:#ffffff33;margin-bottom:6px}
 .grid i{background:#ffffff}
@@ -259,6 +260,7 @@ function head(c){
 }
 function vizHTML(c){
   if(c.viz==='byte') return `<div class="viz" data-viz="byte"><div class="bits">${[128,64,32,16,8,4,2,1].map(v=>`<button type="button" data-v="${v}" aria-pressed="${(c.vizStart||0)&v?'true':'false'}" aria-label="bit worth ${v}">${(c.vizStart||0)&v?1:0}<small>${v}</small></button>`).join('')}</div><div class="readout"><div><b data-o="dec"></b><span>decimal</span></div><div><b data-o="hex"></b><span>hex</span></div><div><b data-o="chr"></b><span>ASCII</span></div></div></div>`;
+  if(c.viz==='nibble') return `<div class="viz" data-viz="nibble"><div class="nibs">${[1,0].map(g=>`<div class="nib"><div class="bits">${[8,4,2,1].map(w=>{const v=g?w*16:w, on=(c.vizStart||0)&v; return `<button type="button" data-v="${v}" aria-pressed="${on?'true':'false'}" aria-label="bit worth ${v}">${on?1:0}<small>${w}</small></button>`;}).join('')}</div><b class="hexd" data-g="${g}"></b></div>`).join('')}</div><div class="readout r2"><div><b data-o="dec"></b><span>decimal</span></div><div><b data-o="hex"></b><span>hex</span></div></div></div>`;
   if(c.viz==='scale'){
     const art = n => { let h=''; for(let y=0;y<n;y++) for(let x=0;x<n;x++){ const cx=(x+.5)/n-.5, cy=(y+.5)/n-.5, d=Math.abs(cx)+Math.abs(cy); h += `<i class="${d<.3?'on':d<.42?'mid':''}"></i>`; } return h; };
     return `<div class="viz"><div class="scales">${[[1,4],[2,8],[3,12]].map(([s,n])=>`<div><div class="grid" style="grid-template-columns:repeat(${n},1fr)">${art(n)}</div>@${s}x · ${n}×${n} px</div>`).join('')}</div></div>`;
@@ -325,12 +327,13 @@ function node(item){
   return el;
 }
 function wire(el, c){
-  if(c.viz==='byte'){
+  if(c.viz==='byte'||c.viz==='nibble'){
     const btns = [...el.querySelectorAll('.bits button')];
     const upd = () => { const v = btns.reduce((s,b)=>s+(b.getAttribute('aria-pressed')==='true'?+b.dataset.v:0),0);
       el.querySelector('[data-o=dec]').textContent = v;
       el.querySelector('[data-o=hex]').textContent = '0x'+v.toString(16).toUpperCase().padStart(2,'0');
-      el.querySelector('[data-o=chr]').textContent = v>=33&&v<127 ? String.fromCharCode(v) : v===32 ? 'space' : '—'; };
+      const ch = el.querySelector('[data-o=chr]'); if(ch) ch.textContent = v>=33&&v<127 ? String.fromCharCode(v) : v===32 ? 'space' : '—';
+      el.querySelectorAll('.hexd').forEach(d=>{ d.textContent = ((d.dataset.g==='1'?v>>4:v&15)).toString(16).toUpperCase(); }); };
     btns.forEach(b=>b.onclick=()=>{ const on = b.getAttribute('aria-pressed')!=='true'; b.setAttribute('aria-pressed',on); b.firstChild.textContent = on?1:0; upd(); });
     upd();
   }

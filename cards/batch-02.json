@@ -1,0 +1,192 @@
+{
+ "batch": 2,
+ "title": "Hex, Big O, packets and learning from data",
+ "units": [
+  {
+   "id": "hex",
+   "title": "Hexadecimal",
+   "concept": "1.3"
+  }
+ ],
+ "cards": [
+  {
+   "id": "b2-hex-01",
+   "unit": "hex",
+   "type": "hook",
+   "title": "Three strings you'll meet this week",
+   "body": "Sooner or later, all three of these will land in front of you:\n\n- Node logs a file you just read as `<Buffer 48 65 6c 6c 6f>`.\n- Your iPhone app freezes at launch, and the crash report says `Code 0x8badf00d`.\n- A designer sends you the brand colour `#1E90FF`.\n\nThey look like three unrelated codes. They're the same thing: **raw bytes written in hexadecimal**, a way of counting in base 16.\n\nBy the end of this unit you'll read the first as the word “Hello”, the second as “the system killed your app for taking too long”, and the third as exact amounts of red, green and blue.",
+   "takeaway": "Buffers, crash codes and colours are all bytes written in hexadecimal."
+  },
+  {
+   "id": "b2-hex-02",
+   "unit": "hex",
+   "type": "concept",
+   "title": "Why not just write the bits?",
+   "body": "You already know bytes are bits (from the bits unit). So why invent a third way of writing numbers?\n\n**Binary is exact but huge.** One 32-bit value is 32 characters of 0s and 1s. Copy one digit wrong and you've changed the value without noticing.\n\n**Decimal is short but hides the bits.** Look at `200`. Which of its 8 bits are on? You can't tell without dividing by 2 over and over. Decimal's tens don't line up with the computer's twos.\n\n**Hex is both.** It's short like decimal, and every digit stands for an exact group of bits, so you can read the bits straight off it. Here's one value, 24 bits all switched on, in all three:",
+   "code": "binary   111111111111111111111111   24 characters\ndecimal  16777215                   8 characters\nhex      FFFFFF                     6 characters",
+   "source": "Node.js course · Understanding Hexadecimal Numbers",
+   "takeaway": "Hex is as short as decimal but lines up exactly with the bits, like binary does.",
+   "recall": {
+    "q": "What does hex give you that decimal doesn't?",
+    "a": "Each hex digit maps to an exact group of bits, so you can read the bits straight off it; decimal digits don't line up with bits."
+   }
+  },
+  {
+   "id": "b2-hex-03",
+   "unit": "hex",
+   "type": "concept",
+   "title": "Counting with 16 symbols",
+   "body": "Base 16 needs 16 single symbols. It uses the ten digits, then borrows letters:\n\n- `0`–`9` mean what they always mean\n- `A` = 10, `B` = 11, `C` = 12, `D` = 13, `E` = 14, `F` = 15\n- Upper or lower case doesn't matter: `ff` and `FF` are the same number\n\nPlace value works exactly as in binary, but each place is worth **16 times** the one to its right: 1, 16, 256, 4,096…\n\n**Worked example: `0x1F4`**\n\n- `4` in the 1s place → 4\n- `F` (15) in the 16s place → 240\n- `1` in the 256s place → 256\n- Total: **500**\n\n**One more: `0xBEEF`** → 11 × 4,096 + 14 × 256 + 14 × 16 + 15 = 45,056 + 3,584 + 224 + 15 = **48,879**.",
+   "code": "place      4096   256    16     1\n0x1F4                1     F     4\nvalue                256 + 240 + 4  = 500",
+   "source": "Node.js course · Understanding Hexadecimal Numbers",
+   "takeaway": "Hex digits run 0–9 then A–F (10–15), and each place is worth 16 times the one to its right.",
+   "recall": {
+    "q": "What is 0x1F4 in decimal?",
+    "a": "500: 1 × 256 + 15 × 16 + 4 × 1."
+   },
+   "important": true
+  },
+  {
+   "id": "b2-hex-04",
+   "unit": "hex",
+   "type": "concept",
+   "viz": "nibble",
+   "vizStart": 47,
+   "title": "One hex digit is exactly four bits",
+   "body": "This is the reason hex exists. 16 = 2⁴, and four bits have exactly 16 patterns, `0000` to `1111`. So each hex digit matches one group of four bits, called a **nibble**, and each nibble matches one hex digit.\n\nThat means converting needs no arithmetic, only swapping. Split the bits into fours from the right and replace each group from the table:\n\n`1011 0110` → `B` `6` → **0xB6**\n\nAnd back: `0x3C` → `0011` `1100`.\n\nTap the bits below. The left four make the first hex digit, the right four the second. It starts on `0010 1111`, which is `0x2F`, or 47.",
+   "code": "0 0000   4 0100   8 1000   C 1100\n1 0001   5 0101   9 1001   D 1101\n2 0010   6 0110   A 1010   E 1110\n3 0011   7 0111   B 1011   F 1111",
+   "source": "Node.js course · Understanding Hexadecimal Numbers",
+   "takeaway": "Each hex digit is exactly 4 bits, so hex and binary convert by swapping groups, not by calculating.",
+   "recall": {
+    "q": "Convert 1011 0110 to hex.",
+    "a": "0xB6: 1011 is B and 0110 is 6. Each group of four bits becomes one hex digit."
+   },
+   "important": true
+  },
+  {
+   "id": "b2-hex-05",
+   "unit": "hex",
+   "type": "quiz",
+   "title": "Ten or sixteen?",
+   "body": "What is `0x10` in decimal?",
+   "options": [
+    "10",
+    "16",
+    "2",
+    "256"
+   ],
+   "answer": 1,
+   "explain": "The `1` is in the 16s place and the `0` in the 1s place: 1 × 16 + 0 = **16**. Reading it as ten is the classic hex mistake, which is exactly why hex numbers carry a marker like `0x`."
+  },
+  {
+   "id": "b2-hex-06",
+   "unit": "hex",
+   "type": "concept",
+   "title": "A byte is always two hex digits",
+   "body": "A byte is 8 bits, which is two nibbles, which is exactly **two hex digits**: from `00` to `FF` (255). Every byte, no exceptions.\n\nThat's why bytes are almost always shown in hex. In decimal a byte could be 1, 2 or 3 digits long (7, 72, 255), so a row of them is hard to split. In hex every byte is a neat pair.\n\nNow read Node's output from the first card, `<Buffer 48 65 6c 6c 6f>`. Take `48`: 4 × 16 + 8 = 72. In ASCII, the agreed text table from the bits unit, 72 is `H`. Do the rest:\n\nNode shows hex rather than letters because it doesn't know these bytes are text. They could be part of a photo. How letters from every language become numbers is coming up in the Unicode concept.",
+   "code": "hex       48   65   6c   6c   6f\ndecimal   72  101  108  108  111\nASCII      H    e    l    l    o",
+   "takeaway": "One byte is always exactly two hex digits, 00 to FF, which is why bytes are shown in hex pairs.",
+   "recall": {
+    "q": "Why does Node show a Buffer's bytes in hex rather than decimal?",
+    "a": "Each byte is always exactly two hex digits (00–FF), so the bytes line up neatly and map straight to bits."
+   },
+   "important": true
+  },
+  {
+   "id": "b2-hex-07",
+   "unit": "hex",
+   "type": "concept",
+   "title": "0x, #, %: how you know it's hex",
+   "body": "Is `456` four hundred and fifty-six? Or hex, which is 4 × 256 + 5 × 16 + 6 = **1,110**? The digits alone can't tell you. So everywhere hex is used, it carries a marker. The marker isn't part of the number; it only says “read this as base 16”.\n\n- **`0x`** in code and Unix tools: `0xFF` in JavaScript and Swift, memory addresses, crash codes.\n- **`#`** for colours in CSS and design tools: `#1E90FF`.\n- **`%`** in URLs: a space becomes `%20`, because the space character is byte 0x20 (32). Letters outside English become several `%` bytes, which you'll decode in the UTF-8 concept.\n- **`&#x…;`** in HTML: `&#x263A;` shows ☺.\n- **`\\u{…}`** in Swift and JavaScript strings: `\"\\u{1F600}\"` is 😀.",
+   "source": "Node.js course · Understanding Hexadecimal Numbers",
+   "takeaway": "Hex is marked with 0x, #, %, &#x or \\u so it isn't read as decimal; the marker isn't part of the number.",
+   "recall": {
+    "q": "Why is hex written with a marker like 0x?",
+    "a": "Hex digits can look exactly like decimal (456), so the marker says which base to read; it isn't part of the value."
+   }
+  },
+  {
+   "id": "b2-hex-08",
+   "unit": "hex",
+   "type": "concept",
+   "viz": "swatch",
+   "title": "A colour is three bytes",
+   "body": "A screen colour is three amounts of light, red, green and blue, each one byte from 0 to 255. Written in hex, that's three pairs of digits.\n\nSplit `#1E90FF` into pairs:\n\n- `1E` red = 30\n- `90` green = 144\n- `FF` blue = 255, as bright as it goes\n\nSo it's a strong sky blue. A few you can now read on sight: `#000000` is black (no light), `#FFFFFF` white (everything full), `#FF0000` pure red. CSS also allows a 3-digit short form, where `#F80` means `#FF8800`.\n\nThe iOS course's **BMI Calculator** takes your height and weight from two sliders, works out your body mass index, and shows a result screen whose background colour depends on the result. Each of those colours is three bytes like this one; design tools and Xcode's colour picker show them as six hex digits.",
+   "takeaway": "A colour like #1E90FF is three bytes, red, green and blue, each written as two hex digits."
+  },
+  {
+   "id": "b2-hex-09",
+   "unit": "hex",
+   "type": "hood",
+   "title": "Hex is for people, not for the computer",
+   "body": "Memory never stores hex. `0xFF`, `255` and `11111111` are three spellings of the same 8 bits, the same way the bits unit showed one byte can mean 65 or A. Hex exists only so people can read bytes without mistakes.\n\nYou'll use it to recognise files. Every PNG image starts with the same 8 bytes, `89 50 4E 47 0D 0A 1A 0A`. The middle three, `50 4E 47`, are “PNG” in ASCII. Programs read these first bytes, called a **magic number**, to know a file's type without trusting its name. More on that in the file formats concept.\n\nBoth your languages read and write hex directly. Note that Swift's `Int(_, radix:)` returns an **optional**, because the text might not be valid hex, exactly as the optionals unit predicted.",
+   "code": "// JavaScript / Node\n0xff                                // 255\n(255).toString(16)                  // \"ff\"\nparseInt(\"ff\", 16)                  // 255\nBuffer.from(\"Hi\").toString(\"hex\")   // \"4869\"\n\n// Swift\n0xFF                                // 255\nString(255, radix: 16)              // \"ff\"\nInt(\"ff\", radix: 16)                // Optional(255)",
+   "takeaway": "Hex is only notation for people; the computer stores the same bits however you write them.",
+   "recall": {
+    "q": "What is stored in memory when you write 0xFF in code?",
+    "a": "The same 8 bits as 255: 11111111. Hex is only a way of writing it."
+   }
+  },
+  {
+   "id": "b2-hex-10",
+   "unit": "hex",
+   "type": "concept",
+   "title": "Where you'll meet hex next",
+   "body": "Now that you can read it, you'll notice hex everywhere bytes show through:\n\n- **iOS crash reports.** If an app takes too long to launch or stops responding, iOS's watchdog kills it, and the termination code is `0x8badf00d`, which Apple reads as “ate bad food”. It means your main thread was blocked too long. The fix comes in the concurrency concepts.\n- **Memory addresses.** The debugger shows where data lives as values like `0x00007ff7bfeff6a8`. That's the RAM concept.\n- **MAC addresses.** Every network card has six bytes like `a4:83:e7:2b:10:9c`. You'll meet them in the packets unit very soon.\n- **IPv6 addresses** like `2001:db8::1` are groups of hex digits.\n- **Hashes.** A SHA-256 fingerprint is 32 bytes, shown as 64 hex characters.",
+   "takeaway": "Crash codes, memory addresses, MAC and IPv6 addresses, and hashes are all written in hex."
+  },
+  {
+   "id": "b2-hex-11",
+   "unit": "hex",
+   "type": "quiz",
+   "title": "How many digits?",
+   "body": "How many hex digits does it take to write any 32-bit number?",
+   "options": [
+    "4",
+    "8",
+    "10",
+    "32"
+   ],
+   "answer": 1,
+   "explain": "Each hex digit holds 4 bits, so 32 ÷ 4 = **8** digits, like `0x8BADF00D`. Decimal needs up to 10 digits for the same range, and binary needs 32."
+  },
+  {
+   "id": "b2-hex-12",
+   "unit": "hex",
+   "type": "concept",
+   "title": "What hex unlocks",
+   "body": "You can now look at raw bytes and read them: a Buffer, a colour, a crash code, the start of a file. Hex comes back in almost every low-level concept ahead:\n\n- **Unicode and UTF-8**, where every character has a hex code point\n- **Memory addresses** in the RAM concept\n- **MAC addresses** in packets, coming up in this batch\n- **Hashing**, where fingerprints are long hex strings\n\nFirst, a different kind of question. Your code works on 20 items. Will it still work on 60,000? That's next.",
+   "takeaway": "Hex is how you read raw bytes, and it returns in Unicode, memory, networking and hashing."
+  },
+  {
+   "id": "b2-ex-106",
+   "unit": "hex",
+   "type": "ex",
+   "title": "Build your own hex viewer",
+   "ex": {
+    "key": "PROB-106",
+    "format": "problem",
+    "where": "VS Code · Node",
+    "time": "40 min",
+    "context": "Purpose: build the tool developers use to look inside any file, and get fluent at reading real bytes in hex.",
+    "task": "Write `hexdump(buf)` that takes a Buffer and returns a string with one line per 16 bytes: the offset as 8 hex digits, two spaces, each byte as two lowercase hex digits followed by a space (three spaces for each missing byte on the last line), one more space, then the bytes as text between `|` bars, with `.` for any byte outside 0x20–0x7E.",
+    "examples": "hexdump(Buffer.from(\"Hello, hex!\\n\"))\n→ \"00000000  48 65 6c 6c 6f 2c 20 68 65 78 21 0a              |Hello, hex!.|\"\n\nA 18-byte buffer gives two lines; the second starts \"00000010\".",
+    "constraints": [
+     "Don't use `buf.toString('hex')`",
+     "Lines joined with \"\\n\", no trailing newline",
+     "Empty buffer → empty string"
+    ],
+    "think": [
+     "How do you turn 10 into \"0a\", not \"a\"?",
+     "Which byte values count as printable?",
+     "The offset counts bytes. What is the offset of the third line, in hex?"
+    ],
+    "hints": [
+     "`n.toString(16).padStart(2, \"0\")` gives two-digit hex.",
+     "Loop with `i += 16` and take `buf.subarray(i, i + 16)`."
+    ],
+    "stretch": "Run it on a PNG with `fs.readFileSync` and find the 8-byte signature `89 50 4e 47 0d 0a 1a 0a`. Then run `hexdump -C` on the same file in your Mac's Terminal and check your output matches."
+   }
+  }
+ ]
+}
