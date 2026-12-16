@@ -6,6 +6,11 @@
    "id": "hex",
    "title": "Hexadecimal",
    "concept": "1.3"
+  },
+  {
+   "id": "bigo",
+   "title": "Big O: time and space",
+   "concept": "6.1"
   }
  ],
  "cards": [
@@ -210,6 +215,276 @@
      "Loop with `i += 16` and take `buf.subarray(i, i + 16)`."
     ],
     "stretch": "Run it on a PNG with `fs.readFileSync` and find the 8-byte signature `89 50 4e 47 0d 0a 1a 0a`. Then run `hexdump -C` on the same file in your Mac's Terminal and check your output matches."
+   }
+  },
+  {
+   "id": "b2-big-01",
+   "unit": "bigo",
+   "type": "hook",
+   "title": "Fine with 20, frozen with 60,000",
+   "body": "You build a feature and test it with 20 items. It's instant. You ship it. Then a real user arrives with 60,000 items, and the screen freezes for minutes.\n\nNothing about the code changed. Only the amount of data did.\n\nSome code gets a little slower as data grows. Other code gets **dramatically** slower. This unit is about telling them apart by reading the code, before your users find out for you.",
+   "takeaway": "The same code can be instant on small data and unusable on big data; what matters is how its work grows."
+  },
+  {
+   "id": "b2-big-02",
+   "unit": "bigo",
+   "type": "concept",
+   "title": "Six minutes to load a game",
+   "body": "In 2021, players of **GTA Online** on PC waited about **6 minutes** for the game to load. A player who writes as t0st got curious and dug into the running game himself.\n\nHe found it reading a 10 MB JSON file listing about **63,000** store items, and doing two things badly:\n\n- For every value it parsed, it measured the length of **all the text still left to read**, again and again.\n- Before adding each item, it compared it against **every item already added**, to avoid duplicates, even though the items were already unique. That's about **1.98 billion** comparisons.\n\nBoth mistakes have the same shape: work that repeats once per item, inside a loop over the items. Fixing just those two cut loading to **1 min 50 s**, about 70% faster. Rockstar shipped the fix in March 2021 and paid him a $10,000 bounty.",
+   "takeaway": "GTA Online's 6-minute load came from two loops that grew with the square of the item count; fixing them cut it by about 70%."
+  },
+  {
+   "id": "b2-big-03",
+   "unit": "bigo",
+   "type": "concept",
+   "title": "Count steps, not seconds",
+   "body": "Why not just time the code? Because a stopwatch measures your laptop, today, with today's data. It can't tell you what happens with 100 times the data, on a slower phone.\n\nInstead, count **how many steps the code takes as the input grows**. Call the input size **n**: the number of items, users or characters.\n\n**Big O notation** names that growth. “O(n)” reads “order n”: double the input, roughly double the work. It ignores the machine and describes the shape of the growth, which is what decides whether code survives real data.",
+   "source": "Scrimba Backend · Data Structures and Algorithms · Big O Notation",
+   "takeaway": "Big O describes how the number of steps grows with the input size n, independent of how fast the machine is.",
+   "watch": [
+    {
+     "t": "Scrimba · Big O Notation",
+     "url": "https://scrimba.com/backend-path-c0tbi0l98f/~0xpg"
+    }
+   ]
+  },
+  {
+   "id": "b2-big-04",
+   "unit": "bigo",
+   "type": "concept",
+   "title": "Three shapes you'll see every day",
+   "body": "Most code you write falls into one of three shapes:\n\n- **O(1), constant:** no loop over the input. Printing one message takes the same time whether n is 3 or 3 million.\n- **O(n), linear:** one loop over the input. 1,000 items, 1,000 steps.\n- **O(n²), quadratic:** a loop inside a loop, both over the input. 1,000 items, 1,000,000 steps. This is the GTA shape.\n\nThe code at the bottom shows one of each.",
+   "code": "// O(1)\nfunction first(list) { return list[0] }\n\n// O(n)\nfor (const x of list) console.log(x)\n\n// O(n²)\nfor (const a of list)\n  for (const b of list) console.log(a, b)",
+   "source": "Scrimba Backend · Data Structures and Algorithms · Big O Notation",
+   "takeaway": "No loop over the input is O(1), one loop is O(n), a loop inside a loop is O(n²).",
+   "recall": {
+    "q": "What's the Big O of a loop over n items with another loop over the same n items inside it?",
+    "a": "O(n²): for each of the n items the inner loop does n steps, so n × n."
+   },
+   "important": true,
+   "watch": [
+    {
+     "t": "Scrimba · Big O Notation",
+     "url": "https://scrimba.com/backend-path-c0tbi0l98f/~0xpg"
+    }
+   ]
+  },
+  {
+   "id": "b2-big-05",
+   "unit": "bigo",
+   "type": "concept",
+   "title": "How fast each shape grows",
+   "body": "Here's what the shapes mean in time, assuming a computer does about a billion simple steps a second.\n\nWith n = 1,000,000, a linear loop takes about a millisecond. A loop inside a loop takes about **17 minutes**. Same data, same machine; only the shape differs.\n\nFrom best to worst, the classes you'll meet are: O(1), O(log n), O(√n), O(n), O(n log n), O(n²), O(2ⁿ) and O(n!). The first four count as efficient. O(2ⁿ) and O(n!) blow up even for small n: 2ⁿ at n = 50 is already about 13 days.",
+   "code": "n          1,000     1,000,000\nO(log n)   10 ns     20 ns\nO(n)       1 µs      1 ms\nO(n log n) 10 µs     20 ms\nO(n²)      1 ms      17 min",
+   "source": "Scrimba Backend · Data Structures and Algorithms · Big O Notation",
+   "takeaway": "At a million items, O(n) takes about a millisecond and O(n²) about 17 minutes on the same machine.",
+   "watch": [
+    {
+     "t": "Scrimba · Big O Notation",
+     "url": "https://scrimba.com/backend-path-c0tbi0l98f/~0xpg"
+    }
+   ]
+  },
+  {
+   "id": "b2-big-06",
+   "unit": "bigo",
+   "type": "quiz",
+   "title": "Double the input",
+   "body": "An O(n²) function takes 2 seconds on 10,000 items. Roughly how long on 20,000?",
+   "options": [
+    "2 seconds",
+    "4 seconds",
+    "8 seconds",
+    "16 seconds"
+   ],
+   "answer": 2,
+   "explain": "Doubling n multiplies n² by **4**: (2n)² = 4n². So about **8 seconds**. An O(n) function would take about 4."
+  },
+  {
+   "id": "b2-big-07",
+   "unit": "bigo",
+   "type": "concept",
+   "title": "Two loops isn't always O(n²)",
+   "body": "Big O follows the **input**, not the number of loops you can see.\n\nThe Scrimba challenge includes a function that prints a triangle of stars: an outer loop from 1 to 5, an inner loop up to the current row. It looks like O(n²). But it takes no input. It does exactly the same 15 steps every time it runs, so it's **O(1)**.\n\nThe same goes for a loop over a fixed list, like the 7 days of the week. Ask “if the input doubled, would this loop run more times?” If not, it doesn't count towards the growth.",
+   "source": "Scrimba Backend · Data Structures and Algorithms · Challenge: Time Complexity Analysis",
+   "takeaway": "A loop that runs a fixed number of times, whatever the input, is constant work: Big O follows the input, not the loop count.",
+   "watch": [
+    {
+     "t": "Scrimba · Challenge: Time Complexity Analysis",
+     "url": "https://scrimba.com/backend-path-c0tbi0l98f/~0y3i"
+    }
+   ]
+  },
+  {
+   "id": "b2-big-08",
+   "unit": "bigo",
+   "type": "concept",
+   "title": "Simplifying: keep only what dominates",
+   "body": "Big O sorts code into classes, so you simplify the step count with two rules:\n\n1. **Drop constant multipliers.** Two separate loops over n take 2n steps, but O(2n) grows the same way as O(n), so it's **O(n)**.\n2. **Drop the smaller terms.** In n² + n + 1, the n² swamps everything else as n grows, so it's **O(n²)**.\n\nOne more rule worth knowing: **different inputs get different letters.** A loop over a list of users followed by a loop over a list of orders is O(u + o), not O(n). Nested, it's O(u × o).",
+   "code": "O(2n)            → O(n)\nO(n² + n + 1)    → O(n²)\nO(3n + log n)    → O(n)\nO(5n² + 100n)    → O(n²)",
+   "source": "Scrimba Backend · Data Structures and Algorithms · Big O Simplification Rules",
+   "takeaway": "Drop constant multipliers and smaller terms; separate inputs keep separate letters, like O(u + o).",
+   "recall": {
+    "q": "Simplify O(2n² + n).",
+    "a": "O(n²): drop the multiplier 2, then drop n because n² dominates."
+   },
+   "important": true,
+   "watch": [
+    {
+     "t": "Scrimba · Big O Simplification Rules",
+     "url": "https://scrimba.com/backend-path-c0tbi0l98f/~02wd"
+    }
+   ]
+  },
+  {
+   "id": "b2-big-09",
+   "unit": "bigo",
+   "type": "quiz",
+   "title": "Simplify it",
+   "body": "What does `O(4n + n log n + 50)` simplify to?",
+   "options": [
+    "O(n)",
+    "O(n log n)",
+    "O(4n)",
+    "O(n² log n)"
+   ],
+   "answer": 1,
+   "explain": "n log n grows faster than n, and both beat the constant 50. Drop the smaller terms and you're left with **O(n log n)**."
+  },
+  {
+   "id": "b2-big-10",
+   "unit": "bigo",
+   "type": "concept",
+   "title": "Space: memory grows too",
+   "body": "Big O also measures **space**: how much extra memory the code needs as n grows. Time and space are the two things you optimise when someone says “make it faster”.\n\nTake adding up the squares of 1 to n. One version pushes every square into an array, then adds the array up. The array grows with n, so that's **O(n)** space.\n\nBut you never needed the list, only the total. Keep a running sum instead, and the memory stays the same whatever n is: **O(1)** space, with the same answer.",
+   "code": "// O(n) space: stores every square\nconst squares = []\nfor (let i = 1; i <= n; i++) squares.push(i * i)\n\n// O(1) space: one running total\nlet sum = 0\nfor (let i = 1; i <= n; i++) sum += i * i",
+   "source": "Scrimba Backend · Data Structures and Algorithms · Space Complexity",
+   "takeaway": "Space complexity counts extra memory as n grows; a running total instead of a stored list turns O(n) space into O(1).",
+   "watch": [
+    {
+     "t": "Scrimba · Space Complexity",
+     "url": "https://scrimba.com/backend-path-c0tbi0l98f/~05cp"
+    }
+   ]
+  },
+  {
+   "id": "b2-big-11",
+   "unit": "bigo",
+   "type": "hood",
+   "title": "Hidden loops in one line",
+   "body": "The GTA bug hid inside a single function call. Many one-liners are loops in disguise:\n\n- `list.includes(x)` and `list.indexOf(x)` check items one by one: **O(n)**.\n- `list.shift()` removes the first item and moves every other item along: **O(n)**.\n- Building a long string with `+=` in a loop can copy the text each time.\n- C's `strlen` walks the whole string to find its end, which was GTA's first bug.\n\nPut one of these inside a loop over the same data and you've written O(n²) without seeing two loops.\n\nThe fix is usually a better structure. `new Set(list).has(x)` and a `Map` lookup are close to **O(1)**. In Swift, `contains` on an Array is O(n) and on a Set it's O(1) on average. Apple's documentation states the cost on many methods.",
+   "code": "// O(n²): includes is a loop\nfor (const u of users)\n  if (banned.includes(u)) block(u)\n\n// O(n): Set lookup is ~O(1)\nconst bannedSet = new Set(banned)\nfor (const u of users)\n  if (bannedSet.has(u)) block(u)",
+   "takeaway": "Calls like includes, indexOf and shift are loops; inside another loop they make O(n²). A Set or Map lookup is close to O(1).",
+   "recall": {
+    "q": "Why is `for (u of users) if (banned.includes(u))` O(n²) when there's only one visible loop?",
+    "a": "includes checks banned items one by one, so it's a loop inside the loop. A Set's has() is close to O(1), making the whole thing O(n)."
+   },
+   "important": true
+  },
+  {
+   "id": "b2-big-12",
+   "unit": "bigo",
+   "type": "concept",
+   "title": "Big O isn't a stopwatch",
+   "body": "Two things Big O doesn't tell you:\n\n- **The actual speed.** It describes growth, not seconds. For 10 items, an O(n²) loop can beat an O(n) one that has a big setup cost. Big O matters when n gets large, which is exactly when it hurts.\n- **Every case.** Usually we quote the **worst case**: searching a list is O(n) because the item might be last, even though sometimes it's first.\n\nSo use Big O to spot code that won't scale, then measure real timings when it matters.",
+   "takeaway": "Big O describes growth in the worst case, not seconds; small inputs can make a slower class win."
+  },
+  {
+   "id": "b2-big-13",
+   "unit": "bigo",
+   "type": "concept",
+   "title": "What Big O unlocks",
+   "body": "From now on, every data structure and algorithm comes with a Big O label, and you can read it:\n\n- **Arrays and strings**: why reading by position is O(1) but inserting at the front is O(n)\n- **Hash maps and sets**: how they get close to O(1) lookups\n- **Sorting and searching**: why sorting is usually O(n log n), and binary search is O(log n)\n- **Learning from data**: why training a model on more data costs more time\n\nNext, a completely different question: how does data actually travel from your phone to a server on the other side of the world?",
+   "takeaway": "Big O is the label on every data structure and algorithm ahead; it tells you what will scale."
+  },
+  {
+   "id": "b2-sx-01",
+   "unit": "bigo",
+   "type": "ex",
+   "title": "Challenge: Time Complexity Analysis",
+   "ex": {
+    "key": "SCR-DSA-01",
+    "format": "scrimba",
+    "where": "Scrimba",
+    "time": "10 min",
+    "context": "Backend path › Data Structures and Algorithms › “Challenge: Time Complexity Analysis”. The challenge is built into the lesson: pause where the instructor sets it, answer, then compare with the solution that follows.",
+    "task": "Write down the Big O time complexity of four functions: a sum from 1 to n, a multiplication table, an `isPositive` check, and a function that prints a triangle of stars. Each answer is O(1), O(n) or O(n²).",
+    "think": [
+     "Does every loop depend on the input?",
+     "What happens to each function's work if n doubles?"
+    ],
+    "hints": null,
+    "accept": null,
+    "link": "https://scrimba.com/backend-path-c0tbi0l98f/~0y3i"
+   }
+  },
+  {
+   "id": "b2-sx-02",
+   "unit": "bigo",
+   "type": "ex",
+   "title": "Space Complexity challenge",
+   "ex": {
+    "key": "SCR-DSA-02",
+    "format": "scrimba",
+    "where": "Scrimba",
+    "time": "10 min",
+    "context": "Backend path › Data Structures and Algorithms › “Space Complexity”. The challenge comes after the explanation: pause where it's set and change the code in the lesson's editor.",
+    "task": "`sumSquares(n)` stores every square from 1 to n in an array, then adds them up, using O(n) space. Change it so it returns the same answer using O(1) extra space.",
+    "think": [
+     "Do you ever need more than one square at a time?"
+    ],
+    "hints": null,
+    "accept": null,
+    "link": "https://scrimba.com/backend-path-c0tbi0l98f/~05cp"
+   }
+  },
+  {
+   "id": "b2-sx-03",
+   "unit": "bigo",
+   "type": "ex",
+   "title": "Big O Simplification challenge",
+   "ex": {
+    "key": "SCR-DSA-03",
+    "format": "scrimba",
+    "where": "Scrimba",
+    "time": "5 min",
+    "context": "Backend path › Data Structures and Algorithms › “Big O Simplification Rules”. The challenge comes after the two rules: pause, simplify, then compare.",
+    "task": "Simplify four expressions using the two rules: O(3n), O(n² + 1), O(2n² + n) and O(3n + log n).",
+    "think": [
+     "Which rule do you apply first when an expression has a multiplier and a smaller term?"
+    ],
+    "hints": null,
+    "accept": null,
+    "link": "https://scrimba.com/backend-path-c0tbi0l98f/~02wd"
+   }
+  },
+  {
+   "id": "b2-ex-104",
+   "unit": "bigo",
+   "type": "ex",
+   "title": "Feel the difference between O(n²) and O(n)",
+   "ex": {
+    "key": "PROB-104",
+    "format": "problem",
+    "where": "VS Code · Node",
+    "time": "35 min",
+    "context": "Purpose: watch a quadratic algorithm fall over as the data grows, then fix it with the right structure, the same move that fixed GTA Online.",
+    "task": "Write two versions of `dedupe(names)`, which returns the names with duplicates removed, keeping each name's first appearance in order. `dedupeSlow` uses a loop over the names and checks the result array for each one. `dedupeFast` uses a `Set` to remember what it has seen. Time both on 1,000, 10,000 and 100,000 names and fill in a table of the timings.",
+    "examples": "dedupe([\"nura\", \"sam\", \"nura\"])\n→ [\"nura\", \"sam\"]\n\n// test data, half of it duplicates\nconst names = Array.from(\n  { length: n },\n  (_, i) => \"user\" + (i % (n / 2)))",
+    "constraints": [
+     "Both versions return exactly the same array",
+     "Time with `console.time()` and `console.timeEnd()`",
+     "Write the Big O of each version next to your table"
+    ],
+    "think": [
+     "How many comparisons does the slow version make for 100,000 names, roughly?",
+     "When n goes up 10 times, how much slower should each version get?"
+    ],
+    "hints": [
+     "`result.includes(name)` counts as a loop over the result.",
+     "A Set's `has()` and `add()` are close to O(1)."
+    ],
+    "stretch": "Write `dedupeFast` in a Swift playground with a `Set<String>`, and check Apple's documentation for the complexity of `Array.contains` and `Set.contains`."
    }
   }
  ]
