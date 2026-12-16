@@ -49,7 +49,8 @@ code,pre{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
 <style>
 #feed{height:100dvh;overflow-y:scroll;scroll-snap-type:y mandatory;overscroll-behavior:contain}
 .card{height:100dvh;scroll-snap-align:start;scroll-snap-stop:always;position:relative;display:flex;flex-direction:column;color:var(--card-ink);background:var(--blue);overflow:hidden}
-.in{flex:1;overflow-y:auto;padding:calc(env(safe-area-inset-top) + 84px) 22px calc(env(safe-area-inset-bottom) + 40px);display:flex;flex-direction:column;justify-content:center;gap:14px;max-width:640px;width:100%;margin:0 auto}
+.in{flex:1;overflow-y:auto;padding:calc(env(safe-area-inset-top) + 84px) 22px calc(env(safe-area-inset-bottom) + 40px);display:flex;flex-direction:column;justify-content:safe center;gap:14px;max-width:640px;width:100%;margin:0 auto}
+.in>*{flex-shrink:0}
 .in.long{justify-content:flex-start}
 .kick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:#c9d3f2}
 .tag{padding:3px 10px;border-radius:999px;background:#ffffff22;color:#fff;font-weight:600}
@@ -61,6 +62,7 @@ code,pre{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
 .body strong{color:#fff;font-weight:700}
 pre.code{margin:0;padding:14px;border-radius:14px;background:#00000059;color:#e8ecff;font-size:14px;line-height:1.45;overflow-x:auto;white-space:pre}
 .src{font-size:13px;color:var(--muted);margin-top:2px}
+.watch{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.watch a{display:inline-block;padding:8px 12px;border-radius:999px;background:#ffffff1f;border:1px solid #ffffff33;color:#fff;text-decoration:none;font:600 13px "Red Hat Text",sans-serif;line-height:1.3}.watch a::before{content:"\25B6\FE0E  ";color:#ffd166}
 .hint{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 12px);text-align:center;font-size:13px;color:#c9d3f2;animation:bob 1.8s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(-5px)}}
 .t-hook{background:#e0115f}.t-hook .tag{background:#00000033}
@@ -275,11 +277,12 @@ function cardHTML(c){
     return `<div class="in">${head(c)}<div class="body">${md(c.body)}</div>${c.code?`<pre class="code">${esc(c.code)}</pre>`:''}<div class="opts">${c.options.map((o,k)=>`<button class="opt ${a!=null?(k===c.answer?'right':k===a?'wrong':''):''}" data-k="${k}" ${a!=null?'disabled':''}>${inline(o)}</button>`).join('')}</div><div class="explain" ${a==null?'hidden':''}>${inline(c.explain)}</div></div>`;
   }
   if(c.type==='ex') return `<div class="in long">${ticketHTML(c)}<div class="exact">${exActs(c)}</div></div>`;
-  return `<div class="in">${head(c)}${vizHTML(c)}<div class="body">${md(c.body)}</div>${c.code?`<pre class="code">${esc(c.code)}</pre>`:''}${c.source?`<div class="src">${esc(c.source)}</div>`:''}</div>`;
+  return `<div class="in">${head(c)}${vizHTML(c)}<div class="body">${md(c.body)}</div>${c.code?`<pre class="code">${esc(c.code)}</pre>`:''}${c.source?`<div class="src">${esc(c.source)}</div>`:''}${watchHTML(c)}</div>`;
 }
+function watchHTML(c){ const w=(c.watch||[]).filter(x=>x&&/^https:\/\//.test(x.url)); return w.length?`<div class="watch">${w.map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.t)}</a>`).join('')}</div>`:''; }
 function ticketHTML(c){
   const e = c.ex;
-  return `<article class="ticket"><div class="row"><span class="key">${esc(e.key)}</span><span class="pill m">${esc(e.format==='problem'?'Problem':e.format==='scrimba'?'Scrimba exercise':'Ticket')}</span><span class="pill">${esc(e.where)}</span><span class="pill">~${esc(e.time)}</span></div><h3>${inline(c.title)}</h3>${e.context?`<p>${inline(e.context)}</p>`:''}${e.task?`<h4>${e.format==='problem'?'Problem':'Task'}</h4><p>${inline(e.task)}</p>`:''}${e.examples?`<h4>Examples</h4><pre>${esc(e.examples)}</pre>`:''}${e.constraints?`<h4>Constraints</h4><ul>${e.constraints.map(x=>`<li>${inline(x)}</li>`).join('')}</ul>`:''}${e.accept?`<h4>Acceptance criteria</h4><ul>${e.accept.map(x=>`<li>${inline(x)}</li>`).join('')}</ul>`:''}${e.think?`<h4>Think about it on the bus</h4><ul>${e.think.map(x=>`<li>${inline(x)}</li>`).join('')}</ul>`:''}${e.hints?`<details><summary>Hints</summary><ul>${e.hints.map(x=>`<li>${inline(x)}</li>`).join('')}</ul></details>`:''}${e.stretch?`<details><summary>Stretch goal</summary><p>${inline(e.stretch)}</p></details>`:''}${e.link&&/^https:\/\//.test(e.link)?`<a class="go" href="${esc(e.link)}" target="_blank" rel="noopener">Open the lesson in Scrimba</a>`:''}</article>`;
+  return `<article class="ticket"><div class="row"><span class="key">${esc(e.key)}</span><span class="pill m">${esc(e.format==='problem'?'Problem':e.format==='scrimba'?'Scrimba exercise':'Ticket')}</span><span class="pill">${esc(e.where)}</span><span class="pill">~${esc(e.time)}</span></div><h3>${inline(c.title)}</h3>${e.context?`<p>${inline(e.context)}</p>`:''}${e.task?`<h4>${e.format==='problem'?'Problem':'Task'}</h4><p>${inline(e.task)}</p>`:''}${e.examples?`<h4>Examples</h4><pre>${esc(e.examples)}</pre>`:''}${e.constraints?`<h4>Constraints</h4><ul>${e.constraints.map(x=>`<li>${inline(x)}</li>`).join('')}</ul>`:''}${e.accept?`<h4>Acceptance criteria</h4><ul>${e.accept.map(x=>`<li>${inline(x)}</li>`).join('')}</ul>`:''}${e.think?`<h4>Think about it on the bus</h4><ul>${e.think.map(x=>`<li>${inline(x)}</li>`).join('')}</ul>`:''}${e.hints?`<details><summary>Hints</summary><ul>${e.hints.map(x=>`<li>${inline(x)}</li>`).join('')}</ul></details>`:''}${e.stretch?`<details><summary>Stretch goal</summary><p>${inline(e.stretch)}</p></details>`:''}${e.link&&/^https:\/\//.test(e.link)?`<a class="go" href="${esc(e.link)}" target="_blank" rel="noopener">${e.format==='scrimba'?'Open the lesson in Scrimba':'Open the lecture'}</a>`:''}</article>`;
 }
 function exActs(c){
   const s = state.ex[c.id];

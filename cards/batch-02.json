@@ -29,7 +29,13 @@
    "recall": {
     "q": "What does hex give you that decimal doesn't?",
     "a": "Each hex digit maps to an exact group of bits, so you can read the bits straight off it; decimal digits don't line up with bits."
-   }
+   },
+   "watch": [
+    {
+     "t": "Node · Understanding Hexadecimal Numbers",
+     "url": "https://www.udemy.com/course/understanding-nodejs-core-concepts/learn/lecture/40181212"
+    }
+   ]
   },
   {
    "id": "b2-hex-03",
@@ -44,7 +50,13 @@
     "q": "What is 0x1F4 in decimal?",
     "a": "500: 1 × 256 + 15 × 16 + 4 × 1."
    },
-   "important": true
+   "important": true,
+   "watch": [
+    {
+     "t": "Node · Understanding Hexadecimal Numbers",
+     "url": "https://www.udemy.com/course/understanding-nodejs-core-concepts/learn/lecture/40181212"
+    }
+   ]
   },
   {
    "id": "b2-hex-04",
@@ -61,7 +73,13 @@
     "q": "Convert 1011 0110 to hex.",
     "a": "0xB6: 1011 is B and 0110 is 6. Each group of four bits becomes one hex digit."
    },
-   "important": true
+   "important": true,
+   "watch": [
+    {
+     "t": "Node · Understanding Hexadecimal Numbers",
+     "url": "https://www.udemy.com/course/understanding-nodejs-core-concepts/learn/lecture/40181212"
+    }
+   ]
   },
   {
    "id": "b2-hex-05",
@@ -103,7 +121,13 @@
    "recall": {
     "q": "Why is hex written with a marker like 0x?",
     "a": "Hex digits can look exactly like decimal (456), so the marker says which base to read; it isn't part of the value."
-   }
+   },
+   "watch": [
+    {
+     "t": "Node · Understanding Hexadecimal Numbers",
+     "url": "https://www.udemy.com/course/understanding-nodejs-core-concepts/learn/lecture/40181212"
+    }
+   ]
   },
   {
    "id": "b2-hex-08",

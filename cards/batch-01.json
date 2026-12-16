@@ -56,7 +56,13 @@
     "q": "How many different patterns can 3 bits make, and why?",
     "a": "8. Each added bit doubles the patterns: 2 → 4 → 8."
    },
-   "source": "Node.js course · Understanding Binary Numbers"
+   "source": "Node.js course · Understanding Binary Numbers",
+   "watch": [
+    {
+     "t": "Node · Understanding Binary Numbers",
+     "url": "https://www.udemy.com/course/understanding-nodejs-core-concepts/learn/lecture/40181084"
+    }
+   ]
   },
   {
    "id": "b1-bits-04",
@@ -66,7 +72,13 @@
    "body": "Think about how decimal counting works. You go 0 to 9, run out of digits, write a 0 and **carry** 1 into the next place: 10.\n\nBinary is the same, except you run out of digits after 1. So you carry much sooner:\n\nEach time a place fills up, it carries into the next. That's why binary places are worth 1, 2, 4, 8, 16… Each place holds exactly what the place to its right can count up to, plus one.\n\nDecimal places are powers of 10 (1, 10, 100). Binary places are powers of 2 (1, 2, 4, 8).",
    "code": "decimal  binary\n   0       0\n   1       1\n   2      10   ← ran out of digits, carry\n   3      11\n   4     100   ← carry twice\n   5     101\n   6     110\n   7     111\n   8    1000",
    "takeaway": "Binary counts like decimal but carries after 1, so its places are worth 1, 2, 4, 8, 16…",
-   "source": "Node.js course · Understanding Binary Numbers"
+   "source": "Node.js course · Understanding Binary Numbers",
+   "watch": [
+    {
+     "t": "Node · Understanding Binary Numbers",
+     "url": "https://www.udemy.com/course/understanding-nodejs-core-concepts/learn/lecture/40181084"
+    }
+   ]
   },
   {
    "id": "b1-bits-04b",
@@ -81,7 +93,13 @@
     "a": "1011 = 8 + 2 + 1 = 11. 6 = 4 + 2 = 110."
    },
    "important": true,
-   "source": "Node.js course · Understanding Binary Numbers"
+   "source": "Node.js course · Understanding Binary Numbers",
+   "watch": [
+    {
+     "t": "Node · Understanding Binary Numbers",
+     "url": "https://www.udemy.com/course/understanding-nodejs-core-concepts/learn/lecture/40181084"
+    }
+   ]
   },
   {
    "id": "b1-bits-04c",
@@ -89,14 +107,24 @@
    "type": "concept",
    "title": "Positions, powers and the bit that matters most",
    "body": "There's one rule behind binary, decimal and every other number system: **multiply each digit by the base raised to its position, then add them up.**\n\nPositions count from the right, starting at 0. That's different from array indexes, which count from the left.\n\nThe table at the bottom of this card works through `10110010`, which is 178.\n\nThe rightmost bit is the **least significant bit (LSB)**: flipping it changes the number by just 1. The leftmost is the **most significant bit (MSB)**: in a byte, flipping it changes the number by 128. In a 64-bit number the top bit is worth 2⁶³, about 9.2 quintillion. You'll see LSB and MSB in documentation, and again in the overflow unit, where the MSB decides whether a number is negative.\n\nDecimal follows the same rule with base 10: 319 = 3 × 10² + 1 × 10¹ + 9 × 10⁰ = 300 + 10 + 9.\n\nAny base works this way. Base 5 uses the digits 0–4 and places worth 1, 5, 25, 125. Computers mostly use base 2, base 16 (hexadecimal, coming in batch 2) and base 10 for people. **Base 8 (octal)** groups bits in threes; today you'll mainly meet it in Unix file permissions like `755`, in the file system concept.",
-   "code": "position   7   6   5   4   3   2   1   0\n2^pos    128  64  32  16   8   4   2   1\nbit        1   0   1   1   0   0   1   0\n         128 + 32 + 16 + 2 = 178",
+   "code": "pos     7   6   5   4   3   2   1   0\nworth 128  64  32  16   8   4   2   1\nbit     1   0   1   1   0   0   1   0\n→ 128 + 32 + 16 + 2 = 178",
    "source": "Node.js course · Understanding Binary Numbers",
    "takeaway": "Every base works the same way: digit × base^position, positions counted from 0 on the right. The leftmost bit (MSB) matters most, the rightmost (LSB) least.",
    "recall": {
     "q": "In an 8-bit number, how much does flipping the MSB change the value, and flipping the LSB?",
     "a": "The MSB is at position 7, so 2⁷ = 128. The LSB is at position 0, so 2⁰ = 1."
    },
-   "important": true
+   "important": true,
+   "watch": [
+    {
+     "t": "Node · Understanding Binary Numbers",
+     "url": "https://www.udemy.com/course/understanding-nodejs-core-concepts/learn/lecture/40181084"
+    },
+    {
+     "t": "Node · Using a Programming Calculator",
+     "url": "https://www.udemy.com/course/understanding-nodejs-core-concepts/learn/lecture/40181214"
+    }
+   ]
   },
   {
    "id": "b1-bits-05",
@@ -150,7 +178,8 @@
      "Bit 15 sits at position 15, so it's worth 2¹⁵.",
      "8 ÷ 4 = 2 digits per byte, exactly; 8 ÷ 3 isn't a whole number."
     ],
-    "stretch": "Type your birth year in decimal, read it in binary, and count how many bits it needs. Check: 2¹⁰ = 1,024 and 2¹¹ = 2,048."
+    "stretch": "Type your birth year in decimal, read it in binary, and count how many bits it needs. Check: 2¹⁰ = 1,024 and 2¹¹ = 2,048.",
+    "link": "https://www.udemy.com/course/understanding-nodejs-core-concepts/learn/lecture/40181214"
    }
   },
   {
@@ -164,7 +193,13 @@
     "q": "Why does RAM lose its contents when the power goes off but flash storage doesn't?",
     "a": "RAM stores bits as charge in capacitors that leak and must be constantly refreshed; flash traps electrons that stay put without power."
    },
-   "source": "Node.js course · Buffers: Introduction"
+   "source": "Node.js course · Buffers: Introduction",
+   "watch": [
+    {
+     "t": "Node · Buffers: Introduction",
+     "url": "https://www.udemy.com/course/understanding-nodejs-core-concepts/learn/lecture/40074958"
+    }
+   ]
   },
   {
    "id": "b1-bits-08",
@@ -187,7 +222,17 @@
    "body": "Both of your languages have a type for “bytes whose meaning hasn't been decided yet”.\n\n**Node: `Buffer`.** Read a file without saying it's text, and Node hands you the raw bytes. You decide how to read them.\n\n**Swift: `Data`.** The iOS course's **Clima** app is a weather app: you type a city, it asks the OpenWeather server for the weather, and shows the temperature. The server's reply arrives as `Data`, a few hundred raw bytes. Those bytes happen to be JSON text, like `{\"name\":\"Dhaka\",\"main\":{\"temp\":24.3}}`. `JSONDecoder` applies the agreement “these bytes are JSON text” and fills in a Swift struct with the city name and temperature.\n\nSame idea both times: raw bytes first, meaning second.",
    "code": "// Node: a file containing \"Hi\"\nconst buf = fs.readFileSync('hi.txt')\nbuf             // <Buffer 48 69>  (72 and 105 in hex)\nbuf.toString()  // 'Hi'  ← read as text\n\n// Swift (Clima)\nlet weather = try JSONDecoder().decode(WeatherData.self, from: data)",
    "takeaway": "Node's Buffer and Swift's Data are raw bytes; you give them meaning by choosing how to read them.",
-   "source": "Node.js course · Buffers; iOS course · Clima (Networking and JSON)"
+   "source": "Node.js course · Buffers; iOS course · Clima (Networking and JSON)",
+   "watch": [
+    {
+     "t": "Node · The Concept of Buffers",
+     "url": "https://www.udemy.com/course/understanding-nodejs-core-concepts/learn/lecture/40181218"
+    },
+    {
+     "t": "iOS · JSON Decoding (Clima)",
+     "url": "https://www.udemy.com/course/ios-13-app-development-bootcamp/learn/lecture/16253686"
+    }
+   ]
   },
   {
    "id": "b1-bits-10",
@@ -326,7 +371,13 @@
    "body": "In the iOS course's **Dicee** app, you tapped a Roll button and two dice images changed at random. Behind it was a line like `Int.random(in: 0...5)`, choosing an index into an array of six dice pictures.\n\nThat `Int` gets 64 bits on an iPhone, so its biggest value is 2⁶³ − 1 = **9,223,372,036,854,775,807**. Dice will never get close, but now you can work out any type's limit from its bit count instead of memorising it.\n\nWhich raises the real question: how do we tell the language which size of box we want? That's what types are for.",
    "code": "print(MemoryLayout<Int>.size)  // 8 bytes = 64 bits\nprint(Int.max)                 // 9223372036854775807",
    "takeaway": "A type's limits follow from its bit width: 64-bit Int.max = 2⁶³ − 1.",
-   "source": "iOS course · Dicee (Swift basics)"
+   "source": "iOS course · Dicee (Swift basics)",
+   "watch": [
+    {
+     "t": "iOS · How to Randomise the Dice Images",
+     "url": "https://www.udemy.com/course/ios-13-app-development-bootcamp/learn/lecture/16251674"
+    }
+   ]
   },
   {
    "id": "b1-ex-102",
@@ -457,7 +508,13 @@
    "title": "The pizza restaurant, in plain JavaScript",
    "body": "The Scrimba TypeScript course starts with a small pizza shop in plain JavaScript: a `menu` array, `cashInRegister`, an `orderQueue`, and three functions to add pizzas, place orders and complete them.\n\nIt looks fine at a glance, which is the point. It's full of small bugs that JavaScript happily runs.",
    "takeaway": "The course's pizza app starts as plain JavaScript that looks correct but hides bugs.",
-   "source": "Scrimba Backend · TypeScript · Intro to Pizza app"
+   "source": "Scrimba Backend · TypeScript · Intro to Pizza app",
+   "watch": [
+    {
+     "t": "Scrimba · Intro to Pizza app",
+     "url": "https://scrimba.com/backend-path-c0tbi0l98f/~0u5"
+    }
+   ]
   },
   {
    "id": "b1-sx-01",
@@ -487,7 +544,13 @@
    "title": "Rename .js to .ts and bugs appear",
    "body": "Just renaming the file to `index.ts` makes TypeScript start reading your code, even before you write a single type.\n\nIt immediately flags a `const` being reassigned and a string id passed where a number is compared. The instructor's tip: always hover over red squiggles. The pop-up explains the problem.",
    "takeaway": "Even untyped code gets checked once it's a .ts file; hover red squiggles to read the explanation.",
-   "source": "Scrimba Backend · TypeScript · Move code to TS"
+   "source": "Scrimba Backend · TypeScript · Move code to TS",
+   "watch": [
+    {
+     "t": "Scrimba · Move code to TS",
+     "url": "https://scrimba.com/backend-path-c0tbi0l98f/~024s"
+    }
+   ]
   },
   {
    "id": "b1-sx-02",
@@ -517,7 +580,13 @@
    "body": "The three basic TypeScript types are `string`, `number` and `boolean`, all lowercase.\n\nThe capitalised `String`, `Number` and `Boolean` are JavaScript's constructor functions, a different thing you almost never want as a type. You annotate with a colon after the name.",
    "code": "let pizzaName: string = \"Margherita\"\nlet price: number = 8\nlet isVeg: boolean = true",
    "takeaway": "Annotate with `: string`, `: number`, `: boolean`, lowercase, after the variable name.",
-   "source": "Scrimba Backend · TypeScript · Obligatory types basics lesson"
+   "source": "Scrimba Backend · TypeScript · Obligatory types basics lesson",
+   "watch": [
+    {
+     "t": "Scrimba · Obligatory types basics lesson",
+     "url": "https://scrimba.com/backend-path-c0tbi0l98f/~0gn"
+    }
+   ]
   },
   {
    "id": "b1-sx-03",
@@ -567,7 +636,13 @@
    "body": "For objects, you describe the shape once and reuse it. It costs a few lines but every object of that type is now checked: misspell a property or forget one and TypeScript tells you.",
    "code": "type Person = {\n  name: string\n  age: number\n  isStudent: boolean\n}\nlet person1: Person = { name: \"Joe\", age: 42, isStudent: true }",
    "takeaway": "A `type` alias describes an object's shape once so every object of that type is checked.",
-   "source": "Scrimba Backend · TypeScript · Defining Custom Types"
+   "source": "Scrimba Backend · TypeScript · Defining Custom Types",
+   "watch": [
+    {
+     "t": "Scrimba · Defining Custom Types",
+     "url": "https://scrimba.com/backend-path-c0tbi0l98f/~05tb"
+    }
+   ]
   },
   {
    "id": "b1-sx-05",
@@ -617,7 +692,17 @@
    "body": "A type can contain other types: give `address` its own `Address` type and use it inside `Person`.\n\nA `?` after a property name makes it optional: the object is valid with or without it. You'll see how to handle maybe-missing values safely in the next concept.",
    "code": "type Address = { street: string; city: string }\ntype Person = {\n  name: string\n  address?: Address   // optional\n}",
    "takeaway": "Types can nest other types, and `prop?:` marks a property as optional.",
-   "source": "Scrimba Backend · TypeScript · Nested object types, Optional properties"
+   "source": "Scrimba Backend · TypeScript · Nested object types, Optional properties",
+   "watch": [
+    {
+     "t": "Scrimba · Nested object types",
+     "url": "https://scrimba.com/backend-path-c0tbi0l98f/~0452"
+    },
+    {
+     "t": "Scrimba · Optional properties",
+     "url": "https://scrimba.com/backend-path-c0tbi0l98f/~02a2"
+    }
+   ]
   },
   {
    "id": "b1-sx-07",
@@ -647,7 +732,13 @@
    "body": "Add `[]` after a type to mean “an array of these”. TypeScript can often infer it, but writing it makes intent clear, especially for arrays that start empty.",
    "code": "let people: Person[] = [person1, person2]\nlet orderQueue: Order[] = []   // empty, so infer can't help",
    "takeaway": "`Type[]` means an array of that type; write it explicitly for arrays that start empty.",
-   "source": "Scrimba Backend · TypeScript · Typing arrays"
+   "source": "Scrimba Backend · TypeScript · Typing arrays",
+   "watch": [
+    {
+     "t": "Scrimba · Typing arrays",
+     "url": "https://scrimba.com/backend-path-c0tbi0l98f/~07fl"
+    }
+   ]
   },
   {
    "id": "b1-sx-08",
@@ -696,7 +787,13 @@
    "title": "Change a type, find every bug",
    "body": "When the course adds an `id` to the `Pizza` type, TypeScript instantly marks every place that now builds a pizza without one.\n\nThat's the everyday superpower of types: you change something in one place, and the compiler hands you a list of everything else that must change.",
    "takeaway": "Changing a type makes the compiler list every place in the code that needs updating.",
-   "source": "Scrimba Backend · TypeScript · Add ids to pizzas"
+   "source": "Scrimba Backend · TypeScript · Add ids to pizzas",
+   "watch": [
+    {
+     "t": "Scrimba · Add ids to pizzas",
+     "url": "https://scrimba.com/backend-path-c0tbi0l98f/~0xjz"
+    }
+   ]
   },
   {
    "id": "b1-typ-16",
@@ -710,7 +807,25 @@
     "a": "It turns off type checking for that value, so TypeScript can no longer catch mistakes with it."
    },
    "important": true,
-   "source": "Scrimba Backend · TypeScript · Function return types, Void return type, TS-specific types: any, Be explicit whenever you can"
+   "source": "Scrimba Backend · TypeScript · Function return types, Void return type, TS-specific types: any, Be explicit whenever you can",
+   "watch": [
+    {
+     "t": "Scrimba · Function return types",
+     "url": "https://scrimba.com/backend-path-c0tbi0l98f/~0lb"
+    },
+    {
+     "t": "Scrimba · Void return type",
+     "url": "https://scrimba.com/backend-path-c0tbi0l98f/~04dh"
+    },
+    {
+     "t": "Scrimba · TS-specific types: any",
+     "url": "https://scrimba.com/backend-path-c0tbi0l98f/~02mp"
+    },
+    {
+     "t": "Scrimba · Be explicit whenever you can",
+     "url": "https://scrimba.com/backend-path-c0tbi0l98f/~03ua"
+    }
+   ]
   },
   {
    "id": "b1-sx-10",
@@ -745,7 +860,17 @@
     "a": "Partial for updates where any field may be missing; Omit when everything is required except the listed fields, like a new object without an id."
    },
    "important": true,
-   "source": "Scrimba Backend · TypeScript · Utility Types & Partial, Omit Utility Type"
+   "source": "Scrimba Backend · TypeScript · Utility Types & Partial, Omit Utility Type",
+   "watch": [
+    {
+     "t": "Scrimba · Utility Types & Partial",
+     "url": "https://scrimba.com/backend-path-c0tbi0l98f/~06ma"
+    },
+    {
+     "t": "Scrimba · Omit Utility Type",
+     "url": "https://scrimba.com/backend-path-c0tbi0l98f/~0yoq"
+    }
+   ]
   },
   {
    "id": "b1-sx-11",
@@ -815,7 +940,13 @@
    "body": "Swift's style, compared with JavaScript:\n\n- Variables and functions use `camelCase`; types use `UpperCamelCase`, the same as JS.\n- Comments are `//` and `/* */`, the same.\n- Instead of JS's template literal `` `Hi ${name}` ``, Swift writes `\"Hi \\(name)\"`.",
    "code": "let firstName = \"Nura\"\nprint(\"Hello, \\(firstName)!\")   // Hello, Nura!",
    "takeaway": "Swift uses camelCase like JS, and `\\(value)` inside a string where JS uses `${value}`.",
-   "source": "iOS course · [Swift Deep Dive] Naming Conventions, Commenting and String Interpolation"
+   "source": "iOS course · [Swift Deep Dive] Naming Conventions, Commenting and String Interpolation",
+   "watch": [
+    {
+     "t": "iOS · Naming Conventions, Commenting and String Interpolation",
+     "url": "https://www.udemy.com/course/ios-13-app-development-bootcamp/learn/lecture/16251750"
+    }
+   ]
   },
   {
    "id": "b1-swf-02",
@@ -825,7 +956,13 @@
    "body": "In the **Dicee** app (tap Roll, two random dice appear), the six dice pictures were stored in an array, and a random number picked which one to show. A variable is a named box, and an array is a numbered row of boxes, starting at 0.\n\nThat's the same model as JavaScript, with one difference: a Swift array holds only one type, which the compiler enforces.",
    "code": "var diceImages = [\"DiceOne\", \"DiceTwo\", \"DiceThree\"]\nprint(diceImages[0])   // DiceOne",
    "takeaway": "Variables are named boxes; arrays are 0-indexed rows of one type of value.",
-   "source": "iOS course · Storing Data using Variables and Arrays"
+   "source": "iOS course · Storing Data using Variables and Arrays",
+   "watch": [
+    {
+     "t": "iOS · Storing Data using Variables and Arrays",
+     "url": "https://www.udemy.com/course/ios-13-app-development-bootcamp/learn/lecture/16251634"
+    }
+   ]
   },
   {
    "id": "b1-swf-03",
@@ -835,7 +972,13 @@
    "body": "`var` declares a variable you can change. Its **value** can change, but its **type** can't: once it's an `Int`, it stays an `Int`.\n\nIn JavaScript, `let x = 5; x = \"five\"` is fine. In Swift it's a compile error, which is static typing at work.",
    "code": "var lives = 3\nlives = 2          // ✅ new value, same type\nlives = \"two\"      // ❌ type can't change",
    "takeaway": "A Swift `var` can change value but never type.",
-   "source": "iOS course · [Swift Deep Dive] Variables"
+   "source": "iOS course · [Swift Deep Dive] Variables",
+   "watch": [
+    {
+     "t": "iOS · [Swift Deep Dive] Variables",
+     "url": "https://www.udemy.com/course/ios-13-app-development-bootcamp/learn/lecture/16251650"
+    }
+   ]
   },
   {
    "id": "b1-swf-04",
@@ -850,7 +993,13 @@
     "a": "Swift crashes with “Index out of range”; JavaScript returns undefined."
    },
    "important": true,
-   "source": "iOS course · [Swift Deep Dive] Arrays"
+   "source": "iOS course · [Swift Deep Dive] Arrays",
+   "watch": [
+    {
+     "t": "iOS · [Swift Deep Dive] Arrays",
+     "url": "https://www.udemy.com/course/ios-13-app-development-bootcamp/learn/lecture/16251656"
+    }
+   ]
   },
   {
    "id": "b1-swf-05",
@@ -860,7 +1009,13 @@
    "body": "`let` declares a constant: set once, never changed. Swift's style is to use `let` everywhere you can, and Xcode even warns when a `var` is never changed.\n\nNote the trap if you come from JS: Swift's `let` is like JS's `const`, not JS's `let`.",
    "code": "let maxLives = 3\nmaxLives = 4   // ❌ cannot assign to a let constant",
    "takeaway": "Swift's `let` means constant (like JS `const`); prefer it whenever a value won't change.",
-   "source": "iOS course · [Swift Deep Dive] Constants, the Range Operator and Randomisation"
+   "source": "iOS course · [Swift Deep Dive] Constants, the Range Operator and Randomisation",
+   "watch": [
+    {
+     "t": "iOS · Constants, the Range Operator and Randomisation",
+     "url": "https://www.udemy.com/course/ios-13-app-development-bootcamp/learn/lecture/16251716"
+    }
+   ]
   },
   {
    "id": "b1-swf-06",
@@ -870,7 +1025,17 @@
    "body": "Swift has two range operators:\n\n- `1...6` is closed: 1 to 6 including 6\n- `0..<6` is half-open: 0 to 5, perfect for array indexes\n\nRandom values come straight from the type: `Int.random(in: 1...6)`. For the dice pictures in Dicee you could also use `diceImages.randomElement()`, which, interestingly, returns an optional. You'll see why next concept.",
    "code": "let roll = Int.random(in: 1...6)\nlet face = diceImages[Int.random(in: 0..<diceImages.count)]",
    "takeaway": "`a...b` includes b, `a..<b` stops before it; types offer `.random(in:)`.",
-   "source": "iOS course · How to Randomise the Dice Images; Constants, the Range Operator and Randomisation"
+   "source": "iOS course · How to Randomise the Dice Images; Constants, the Range Operator and Randomisation",
+   "watch": [
+    {
+     "t": "iOS · How to Randomise the Dice Images",
+     "url": "https://www.udemy.com/course/ios-13-app-development-bootcamp/learn/lecture/16251674"
+    },
+    {
+     "t": "iOS · Constants, the Range Operator and Randomisation",
+     "url": "https://www.udemy.com/course/ios-13-app-development-bootcamp/learn/lecture/16251716"
+    }
+   ]
   },
   {
    "id": "b1-swf-07",
@@ -880,7 +1045,13 @@
    "body": "Swift's `if` looks like JavaScript's without the brackets, but it's stricter: the condition must be an actual `Bool`.\n\nJavaScript accepts anything “truthy”, so `if (count)` runs for any non-zero number. Swift makes you say what you mean: `if count > 0`.",
    "code": "let count = 3\nif count > 0 { print(\"Has items\") }\nif count { }   // ❌ Int is not a Bool",
    "takeaway": "Swift `if` conditions must be real Bools; there's no JavaScript-style truthiness.",
-   "source": "iOS course · [Swift Deep Dive] If-Else Control Flow"
+   "source": "iOS course · [Swift Deep Dive] If-Else Control Flow",
+   "watch": [
+    {
+     "t": "iOS · [Swift Deep Dive] If-Else Control Flow",
+     "url": "https://www.udemy.com/course/ios-13-app-development-bootcamp/learn/lecture/16252798"
+    }
+   ]
   },
   {
    "id": "b1-swf-08",
@@ -890,7 +1061,13 @@
    "body": "Swift loops over anything it can walk through: ranges, arrays, dictionaries. There's no C-style `for (i = 0; i < n; i++)`.\n\n`while` repeats until a condition is false. Example: the iOS course's FlashChat app types its title one letter at a time with a for-in loop over the characters of “⚡️FlashChat”.",
    "code": "for i in 1...3 { print(i) }          // 1 2 3\nfor name in names { print(name) }\nwhile lives > 0 { lives -= 1 }",
    "takeaway": "Swift uses for-in over ranges and collections, plus while loops; no C-style for loop.",
-   "source": "iOS course · [Swift Deep Dive] Loops"
+   "source": "iOS course · [Swift Deep Dive] Loops",
+   "watch": [
+    {
+     "t": "iOS · [Swift Deep Dive] Loops",
+     "url": "https://www.udemy.com/course/ios-13-app-development-bootcamp/learn/lecture/16813270"
+    }
+   ]
   },
   {
    "id": "b1-swf-09",
@@ -900,7 +1077,13 @@
    "body": "`condition ? valueIfTrue : valueIfFalse` picks one of two values in a single expression. It works exactly as in JavaScript.\n\nIn the iOS course's **Todoey** (a to-do list app), each row shows a checkmark only if the item is done: `cell.accessoryType = item.done ? .checkmark : .none`. Use it for short choices, and `if/else` when there's real logic.",
    "code": "let label = score >= 50 ? \"Pass\" : \"Fail\"",
    "takeaway": "The ternary `a ? b : c` chooses between two values in one expression, same as JS.",
-   "source": "iOS course · [Advanced Swift] The Swift Ternary Operator"
+   "source": "iOS course · [Advanced Swift] The Swift Ternary Operator",
+   "watch": [
+    {
+     "t": "iOS · The Swift Ternary Operator",
+     "url": "https://www.udemy.com/course/ios-13-app-development-bootcamp/learn/lecture/10929448"
+    }
+   ]
   },
   {
    "id": "b1-ex-m8b",
@@ -967,7 +1150,13 @@
    "title": "Happy path vs sad path",
    "body": "The Scrimba course names the habit that null exploits. On the **happy path** you assume everything works: the pizza exists, the order is found. The **sad path** is what happens when it doesn't.\n\n`menu.find(...)` returns `undefined` when nothing matches. Code that only handles the happy path crashes the first time someone orders a pizza that isn't on the menu.",
    "takeaway": "Handle the sad path: lookups like `find` can return nothing, and code must cope.",
-   "source": "Scrimba Backend · TypeScript · Defensive coding"
+   "source": "Scrimba Backend · TypeScript · Defensive coding",
+   "watch": [
+    {
+     "t": "Scrimba · Defensive coding",
+     "url": "https://scrimba.com/backend-path-c0tbi0l98f/~04ux"
+    }
+   ]
   },
   {
    "id": "b1-opt-04",
@@ -982,7 +1171,13 @@
     "a": "They make “might be missing” part of the type, so the compiler won't let you use the value until you've checked it."
    },
    "important": true,
-   "source": "iOS course · [Swift Deep Dive] Defining and Unwrapping Optionals"
+   "source": "iOS course · [Swift Deep Dive] Defining and Unwrapping Optionals",
+   "watch": [
+    {
+     "t": "iOS · Defining and Unwrapping Optionals",
+     "url": "https://www.udemy.com/course/ios-13-app-development-bootcamp/learn/lecture/16252820"
+    }
+   ]
   },
   {
    "id": "b1-opt-05",
@@ -997,7 +1192,13 @@
     "a": "When a missing value means the function should stop; guard exits early and leaves the unwrapped value available for the rest of the function."
    },
    "important": true,
-   "source": "iOS course · Guard Let vs. If Let When to Use Which?"
+   "source": "iOS course · Guard Let vs. If Let When to Use Which?",
+   "watch": [
+    {
+     "t": "iOS · Guard Let vs. If Let",
+     "url": "https://www.udemy.com/course/ios-13-app-development-bootcamp/learn/lecture/11860696"
+    }
+   ]
   },
   {
    "id": "b1-opt-06",
@@ -1027,7 +1228,13 @@
     "a": "`?.` returns nothing instead of crashing if a value is missing; `??` gives a fallback when the value is missing."
    },
    "important": true,
-   "source": "iOS course · [Swift Deep Dive] Optional Binding, Chaining, and the Nil Coalescing Operator"
+   "source": "iOS course · [Swift Deep Dive] Optional Binding, Chaining, and the Nil Coalescing Operator",
+   "watch": [
+    {
+     "t": "iOS · Optional Binding, Chaining, and Nil Coalescing",
+     "url": "https://www.udemy.com/course/ios-13-app-development-bootcamp/learn/lecture/16253410"
+    }
+   ]
   },
   {
    "id": "b1-opt-08",
@@ -1037,7 +1244,13 @@
    "body": "There's no magic inside Swift's optionals. `Optional` is an ordinary enum with two cases: `.none`, and `.some` carrying the value. `String?` is shorthand for `Optional<String>`, and `nil` is `.none`.\n\nThat's why you can `switch` over an optional like any enum. JavaScript instead has two separate empty values: `undefined` (never set) and `null` (deliberately empty).",
    "code": "enum Optional<Wrapped> {\n  case none\n  case some(Wrapped)\n}",
    "takeaway": "Swift's Optional is an enum with `.none` and `.some(value)`; JS has both `undefined` and `null`.",
-   "source": "iOS course · Advanced Swift Optionals"
+   "source": "iOS course · Advanced Swift Optionals",
+   "watch": [
+    {
+     "t": "iOS · Advanced Swift Optionals",
+     "url": "https://www.udemy.com/course/ios-13-app-development-bootcamp/learn/lecture/11860562"
+    }
+   ]
   },
   {
    "id": "b1-opt-09",
@@ -1060,7 +1273,17 @@
    "body": "TypeScript writes “maybe” as a union with `undefined`. `menu.find(...)` returns `Pizza | undefined`, and TypeScript won't let you read `.price` until you've checked.\n\nOptional properties (`email?: string`) mean the same thing: `string | undefined`.",
    "code": "function getPizzaDetail(id: number): Pizza | undefined {\n  return menu.find(p => p.id === id)\n}",
    "takeaway": "In TypeScript, `T | undefined` (or `prop?:`) is the optional; you must check before using it.",
-   "source": "Scrimba Backend · TypeScript · Optional properties, Add return type to getPizzaDetail"
+   "source": "Scrimba Backend · TypeScript · Optional properties, Add return type to getPizzaDetail",
+   "watch": [
+    {
+     "t": "Scrimba · Optional properties",
+     "url": "https://scrimba.com/backend-path-c0tbi0l98f/~02a2"
+    },
+    {
+     "t": "Scrimba · Add return type to getPizzaDetail",
+     "url": "https://scrimba.com/backend-path-c0tbi0l98f/~04za"
+    }
+   ]
   },
   {
    "id": "b1-sx-14",
