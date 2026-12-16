@@ -1,0 +1,1098 @@
+{
+ "batch": 1,
+ "title": "Bits, overflow, types and optionals",
+ "units": [
+  {
+   "id": "bits",
+   "title": "Bits and binary",
+   "concept": "1.1"
+  },
+  {
+   "id": "overflow",
+   "title": "Bit width and overflow",
+   "concept": "1.2"
+  },
+  {
+   "id": "types",
+   "title": "Types and type systems",
+   "concept": "3.2"
+  },
+  {
+   "id": "optionals",
+   "title": "Optionals, null and undefined",
+   "concept": "3.3"
+  }
+ ],
+ "cards": [
+  {
+   "id": "b1-bits-01",
+   "unit": "bits",
+   "type": "hook",
+   "title": "Store a photo using only light switches",
+   "body": "Imagine your only tool is a wall of billions of light switches. Each one is on or off, nothing else.\n\nWith just that, you need to store a selfie, a song, a WhatsApp message and your bank balance, and read them back perfectly years later.\n\nEvery computer ever built solves exactly this problem. Here's how.",
+   "takeaway": "Computers store everything using only switches that are on or off."
+  },
+  {
+   "id": "b1-bits-02",
+   "unit": "bits",
+   "type": "concept",
+   "title": "Why not 10 positions per switch?",
+   "body": "We count in tens, so the obvious design is a switch with 10 positions, one per digit. Early machines like ENIAC did count in decimal.\n\nThe trouble is telling 10 nearby voltage levels apart when circuits heat up and electrical noise nudges every signal. Is that a 6 or a 7?\n\nOn vs off has no such problem: the two states are so far apart that noise can't blur them.",
+   "takeaway": "Two states are used because they're far apart and survive electrical noise; 10 levels would blur.",
+   "recall": {
+    "q": "Why do computers use 2 states instead of 10?",
+    "a": "Two widely separated states can't be confused by heat or electrical noise; ten close levels can."
+   },
+   "important": true
+  },
+  {
+   "id": "b1-bits-03",
+   "unit": "bits",
+   "type": "concept",
+   "title": "One switch = one bit",
+   "body": "A single on/off value is a **bit**, written `0` or `1`.\n\nOne bit can only answer a yes/no question: is the light on, is the user logged in. To store anything richer, you line bits up, and each extra bit doubles how many different patterns you can make.",
+   "takeaway": "A bit is one 0-or-1 value; lining up bits multiplies the patterns you can store.",
+   "source": "Node.js course · Understanding Binary Numbers"
+  },
+  {
+   "id": "b1-bits-04",
+   "unit": "bits",
+   "type": "concept",
+   "title": "Binary: place value with 2s",
+   "body": "In decimal, places are worth 1, 10, 100… In **binary** they're worth 1, 2, 4, 8, 16…, doubling each time.\n\nTo read a binary number, add up the places that hold a 1. Leading zeros change nothing, just like 007 is still 7.",
+   "code": "  1   0   1   1\n  8 + 0 + 2 + 1  = 11",
+   "takeaway": "In binary each place is worth double the one to its right; add the places that hold 1.",
+   "recall": {
+    "q": "What is 1011 in decimal?",
+    "a": "11: the 8, 2 and 1 places hold a 1."
+   },
+   "important": true,
+   "source": "Node.js course · Understanding Binary Numbers"
+  },
+  {
+   "id": "b1-bits-05",
+   "unit": "bits",
+   "type": "concept",
+   "viz": "byte",
+   "vizStart": 5,
+   "title": "Flip the bits yourself",
+   "body": "Eight bits make a **byte**. Tap the boxes to switch bits on and off and watch the number change.\n\nTry making 13, then 255 with every bit on.",
+   "takeaway": "A byte is 8 bits and holds values from 0 to 255."
+  },
+  {
+   "id": "b1-bits-06",
+   "unit": "bits",
+   "type": "quiz",
+   "title": "Read this byte",
+   "body": "What number is `00001101`?",
+   "options": [
+    "11",
+    "13",
+    "26",
+    "1101"
+   ],
+   "answer": 1,
+   "explain": "The 1s sit in the 8, 4 and 1 places: 8 + 4 + 1 = **13**."
+  },
+  {
+   "id": "b1-bits-07",
+   "unit": "bits",
+   "type": "hood",
+   "title": "What a bit physically is",
+   "body": "The same 0/1 lives in very different hardware:\n\n- In the CPU: a transistor that's conducting or not\n- In RAM: a tiny capacitor that's charged or empty, refreshed many times a second or it forgets\n- In your phone's storage: electrons trapped in a flash cell, which keep data with the power off\n\nYour code never sees any of this. It only ever sees 0s and 1s.",
+   "takeaway": "Bits live as transistor states, capacitor charge or trapped electrons; code only sees the 0s and 1s."
+  },
+  {
+   "id": "b1-bits-08",
+   "unit": "bits",
+   "type": "concept",
+   "title": "One byte, three meanings",
+   "body": "Take the byte `01000001`. What is it?\n\n- Read as a number, it's **65**\n- Read as text, it's the letter **A**\n- Read as part of a colour, it's a fairly dark red\n\nThe bits are identical in every case. Meaning comes only from the agreement about how to read them. Get the agreement wrong and you get garbage.",
+   "takeaway": "Bits have no meaning of their own; the agreed interpretation decides if they're a number, a letter or a colour.",
+   "recall": {
+    "q": "What decides whether a byte is a number, a letter or a colour?",
+    "a": "Only the agreed way of interpreting it; the bits themselves are the same."
+   },
+   "important": true
+  },
+  {
+   "id": "b1-bits-09",
+   "unit": "bits",
+   "type": "bridge",
+   "title": "You've held raw bits before: `Data`",
+   "body": "In Clima, `URLSession` handed you a `Data` value, and in Todoey you saved `Data` with an encoder. `Data` is exactly this: a row of bytes with no meaning attached yet.\n\nThe meaning came only when `JSONDecoder` agreed to read those bytes as JSON text. Same bits, agreed interpretation.",
+   "takeaway": "Swift's Data is raw bytes; decoders give them meaning by agreeing how to read them.",
+   "source": "Revisit · iOS Networking (Clima), Local Data (Todoey)"
+  },
+  {
+   "id": "b1-bits-10",
+   "unit": "bits",
+   "type": "concept",
+   "title": "Next: how big can a number get?",
+   "body": "If meaning is just an agreement about bits, a new question appears: how many bits should a number get?\n\nGive it too few and it runs out of room. That has crashed rockets and broken YouTube. That's next.",
+   "takeaway": "Choosing how many bits a number gets decides how big it can grow."
+  },
+  {
+   "id": "b1-ex-101",
+   "unit": "bits",
+   "type": "ex",
+   "title": "Convert numbers without the shortcut",
+   "ex": {
+    "key": "PROB-101",
+    "format": "problem",
+    "where": "VS Code · Node",
+    "time": "25 min",
+    "context": "Purpose: prove to yourself that binary and hex are just place value, by doing what `toString(2)` does for you.",
+    "task": "Write `toBinary(n)` and `toHex(n)` that return the string form of a non-negative integer, without `n.toString(2)`, `n.toString(16)` or `parseInt`.",
+    "examples": "toBinary(11)  → \"1011\"\ntoBinary(0)   → \"0\"\ntoHex(255)    → \"FF\"\ntoHex(4096)   → \"1000\"",
+    "constraints": [
+     "0 ≤ n ≤ 2³¹ − 1",
+     "Upper-case hex letters",
+     "No leading zeros, except for n = 0"
+    ],
+    "think": [
+     "Dividing by 10 and keeping remainders gives decimal digits right to left. What happens if you divide by 2 instead?",
+     "Can one function handle any base?"
+    ],
+    "hints": [
+     "Repeat: digit = `n % base`, then `n = Math.floor(n / base)`.",
+     "Use `\"0123456789ABCDEF\"[digit]` to turn a remainder into a character."
+    ],
+    "stretch": "Write `fromHex(\"FF\")` → 255 and check `fromHex(toHex(n)) === n` for 1,000 random numbers."
+   }
+  },
+  {
+   "id": "b1-ovf-01",
+   "unit": "overflow",
+   "type": "hook",
+   "title": "The video that broke YouTube's counter",
+   "body": "In December 2014, “Gangnam Style” passed **2,147,483,647** views. That's the biggest number a signed 32-bit integer can hold.\n\nYouTube's engineers had never imagined one video getting that many views. They switched the counter to a 64-bit integer, which can count past nine quintillion.\n\nWhy that exact number? And what happens when a number runs out of room?",
+   "takeaway": "A 32-bit signed integer tops out at 2,147,483,647, which one YouTube video actually reached."
+  },
+  {
+   "id": "b1-ovf-02",
+   "unit": "overflow",
+   "type": "concept",
+   "title": "Every number gets a fixed-size box",
+   "body": "Memory isn't infinite, so a program decides up front how many bits each number gets: 8, 16, 32 or 64.\n\nBigger boxes can hold bigger numbers but waste memory and take longer to move around. Smaller boxes are cheap but run out. Choosing a size is a bet on how big the number will ever get.",
+   "takeaway": "Each number gets a fixed number of bits, chosen as a trade-off between range and memory."
+  },
+  {
+   "id": "b1-ovf-03",
+   "unit": "overflow",
+   "type": "concept",
+   "title": "n bits give 2ⁿ values",
+   "body": "Every extra bit doubles the possibilities:\n\n- 8 bits → 256 values\n- 16 bits → 65,536\n- 32 bits → about 4.3 billion\n- 64 bits → about 18 quintillion\n\nCounting starts at 0, so 8 bits run from 0 to 255, not 256.",
+   "takeaway": "n bits hold 2ⁿ different values, from 0 to 2ⁿ − 1 when there are no negatives.",
+   "recall": {
+    "q": "How many values fit in 16 bits?",
+    "a": "2¹⁶ = 65,536."
+   },
+   "important": true
+  },
+  {
+   "id": "b1-ovf-04",
+   "unit": "overflow",
+   "type": "concept",
+   "title": "Negative numbers: two's complement",
+   "body": "To store negatives, computers use **two's complement**: the top bit counts as a big negative instead of a positive.\n\nIn 8 bits, the top place is worth −128 instead of +128. So the range becomes −128 to 127, and a 32-bit signed integer runs from about −2.1 billion to **2,147,483,647**. That's YouTube's number.",
+   "takeaway": "In two's complement the top bit is negative, so n bits hold −2ⁿ⁻¹ to 2ⁿ⁻¹ − 1.",
+   "recall": {
+    "q": "Why does a signed 32-bit integer stop at 2,147,483,647?",
+    "a": "One bit is used for the sign (two's complement), leaving 2³¹ − 1 as the largest positive value."
+   },
+   "important": true
+  },
+  {
+   "id": "b1-ovf-05",
+   "unit": "overflow",
+   "type": "quiz",
+   "title": "Wrap around",
+   "body": "An 8-bit signed integer holds 127. You add 1 with wrapping arithmetic. What do you get?",
+   "options": [
+    "128",
+    "0",
+    "−128",
+    "An error, always"
+   ],
+   "answer": 2,
+   "explain": "127 is `01111111`. Adding 1 gives `10000000`, where the top bit now means −128. It wraps to **−128**. (Swift would stop the program instead unless you use `&+`.)"
+  },
+  {
+   "id": "b1-ovf-06",
+   "unit": "overflow",
+   "type": "concept",
+   "title": "When counters ran out",
+   "body": "- **Boeing 787 (2015):** the FAA found a software counter in the generator control units overflowed after 248 days of continuous power, which could cut all AC power. Airlines had to power-cycle planes regularly until a fix shipped.\n- **Ariane 5 (1996):** a 64-bit value was squeezed into 16 bits, overflowed, and the rocket destroyed itself 37 seconds after launch.\n- **Year 2038:** systems that store time as signed 32-bit seconds since 1970 run out on 19 January 2038.",
+   "takeaway": "Overflow has grounded planes, destroyed a rocket and sets a deadline for 2038 on old systems.",
+   "recall": {
+    "q": "Name one real system that failed because a number ran out of bits.",
+    "a": "YouTube's view counter, the Boeing 787's generator counter (248 days), Ariane 5, or the Year 2038 problem."
+   },
+   "important": true
+  },
+  {
+   "id": "b1-ovf-07",
+   "unit": "overflow",
+   "type": "hood",
+   "title": "One add instruction, two readings",
+   "body": "The CPU doesn't know whether a number is signed. It adds the bits the same way either time.\n\n`11111111 + 00000001` gives `00000000` with a carry bit falling off the end. Read as unsigned, that was 255 + 1. Read as signed, it was −1 + 1 = 0, which is correct.\n\nThat's the beauty of two's complement: one adder circuit works for both.",
+   "takeaway": "The CPU adds bits the same way for signed and unsigned numbers; only the interpretation differs."
+  },
+  {
+   "id": "b1-ovf-08",
+   "unit": "overflow",
+   "type": "concept",
+   "title": "Swift crashes, JavaScript drifts",
+   "body": "Languages choose different ways to fail:\n\n- **Swift** stops the program if an `Int` overflows. A crash is better than a silently wrong bank balance. Use `&+` if you want wrapping on purpose.\n- **JavaScript** numbers are 64-bit floating point. Past `Number.MAX_SAFE_INTEGER` (2⁵³ − 1) they don't wrap; they quietly lose precision. Use `BigInt` for larger whole numbers.\n- **Node Buffers** keep only the lowest 8 bits: `buf[0] = 300` stores 44.",
+   "code": "Int8.max &+ 1        // -128 (wrapping on purpose)\n2 ** 53 + 1 === 2 ** 53  // true in JavaScript!",
+   "takeaway": "Swift traps on overflow, JavaScript loses precision past 2⁵³, and BigInt handles bigger integers.",
+   "recall": {
+    "q": "What does Swift do when an Int overflows?",
+    "a": "It stops the program (a runtime trap), unless you use wrapping operators like &+."
+   },
+   "important": true
+  },
+  {
+   "id": "b1-ovf-09",
+   "unit": "overflow",
+   "type": "bridge",
+   "title": "Your Dicee Int has 64 bits",
+   "body": "The random numbers in your Dicee app were Swift `Int`s. On an iPhone that's 64 bits, so `Int.max` is 9,223,372,036,854,775,807, which is 2⁶³ − 1.\n\nNext time you see a type's limit, you can work it out from its bit count instead of memorising it. And that raises the real question: how do we tell the compiler which box we want?",
+   "code": "print(MemoryLayout<Int>.size)  // 8 bytes = 64 bits\nprint(Int.max)                 // 9223372036854775807",
+   "takeaway": "A type's limits follow from its bit width: 64-bit Int.max = 2⁶³ − 1.",
+   "source": "Revisit · iOS Swift basics (Dicee)"
+  },
+  {
+   "id": "b1-ex-102",
+   "unit": "overflow",
+   "type": "ex",
+   "title": "Build an 8-bit adder that knows it overflowed",
+   "ex": {
+    "key": "PROB-102",
+    "format": "problem",
+    "where": "VS Code · Node, then a Swift playground",
+    "time": "25 min",
+    "context": "Purpose: see two's complement wrapping happen, so overflow stops being abstract.",
+    "task": "Write `add8(a, b)` that adds two numbers the way an 8-bit signed integer would. Return the wrapped result and whether it overflowed.",
+    "examples": "add8(100, 20)   → { value: 120,  overflow: false }\nadd8(127, 1)    → { value: -128, overflow: true }\nadd8(-128, -1)  → { value: 127,  overflow: true }",
+    "constraints": [
+     "Inputs are whole numbers from −128 to 127",
+     "Don't use typed arrays like Int8Array (that's the stretch goal)"
+    ],
+    "think": [
+     "If the true sum is 128, what should the wrapped value be? What about 129?",
+     "How can you tell overflow happened just from the true sum?"
+    ],
+    "hints": [
+     "Overflow happens exactly when the true sum is outside −128 to 127.",
+     "Wrap by adding or subtracting 256 until the value is back in range."
+    ],
+    "stretch": "Check your answers against `Int8Array` in JS and against `Int8(a) &+ Int8(b)` and `addingReportingOverflow` in Swift."
+   }
+  },
+  {
+   "id": "b1-typ-01",
+   "unit": "types",
+   "type": "hook",
+   "title": "Why does \"1\" + 1 equal \"11\"?",
+   "body": "Type this into a browser console:\n\nJavaScript doesn't stop you or warn you. It quietly turns the number into text and glues them together. In a shopping cart, that's how a total of 10 becomes “1010”.\n\nBits don't know what they mean, so something has to keep track of what each value *is*.",
+   "code": "\"1\" + 1   // \"11\"\n\"5\" - 1   // 4  (now it's maths again!)",
+   "takeaway": "Without types, a language may silently mix text and numbers and give a wrong answer."
+  },
+  {
+   "id": "b1-typ-02",
+   "unit": "types",
+   "type": "concept",
+   "title": "A spacecraft lost to mixed-up units",
+   "body": "In 1999, NASA's Mars Climate Orbiter was lost as it arrived at Mars. One team's software produced thrust figures in pound-force seconds, and the navigation software expected newton-seconds.\n\nBoth were just numbers to the computer, so nothing complained. A type that carried the unit would have refused to mix them.",
+   "takeaway": "The Mars Climate Orbiter was lost because two programs passed plain numbers with different units.",
+   "recall": {
+    "q": "What went wrong with the Mars Climate Orbiter?",
+    "a": "One program used pound-force seconds and another expected newton-seconds; plain numbers let the mismatch through."
+   },
+   "important": true
+  },
+  {
+   "id": "b1-typ-03",
+   "unit": "types",
+   "type": "concept",
+   "title": "A type is a promise",
+   "body": "A **type** says what kind of value something is, and so what you may do with it. A `number` can be divided; a `string` can be upper-cased; a `Pizza` has a price.\n\nOnce a value has a type, the language can check every use of it. Divide a name by 2 and you get told off before anything runs.",
+   "takeaway": "A type promises what a value is, so the language can check every use of it.",
+   "recall": {
+    "q": "In one sentence, what is a type?",
+    "a": "A promise about what kind of value something is, and therefore what operations are allowed on it."
+   },
+   "important": true
+  },
+  {
+   "id": "b1-typ-04",
+   "unit": "types",
+   "type": "concept",
+   "title": "Check before running, or while running?",
+   "body": "**Static typing** (Swift, TypeScript): types are checked before the program runs. Mistakes show up as red squiggles in your editor.\n\n**Dynamic typing** (plain JavaScript, Python): values carry types while the program runs, and mistakes show up when that line actually executes, maybe in front of a user.\n\nStatic typing moves bugs from your users' screens to yours.",
+   "takeaway": "Static typing checks before running (Swift, TS); dynamic typing finds mistakes only when the code runs.",
+   "recall": {
+    "q": "What's the difference between static and dynamic typing?",
+    "a": "Static checks types before the program runs; dynamic checks (or doesn't) while it runs."
+   },
+   "important": true
+  },
+  {
+   "id": "b1-typ-05",
+   "unit": "types",
+   "type": "concept",
+   "title": "Type inference: types you don't write",
+   "body": "In your Swift apps you rarely wrote types, yet every variable had one. The compiler **infers** it from the value:\n\nTypeScript does the same. The Scrimba course's advice: let inference handle simple values like numbers and booleans, and be explicit where it helps people reading the code, like function parameters and return values.",
+   "code": "let score = 0        // Int, inferred\nlet name = \"Nura\"    // String, inferred\nscore = \"high\"       // ❌ can't put a String in an Int",
+   "takeaway": "Inference works out types from values, so you get type safety without writing every type."
+  },
+  {
+   "id": "b1-typ-06",
+   "unit": "types",
+   "type": "quiz",
+   "title": "What did Swift infer?",
+   "body": "What type does Swift give `let price = 12.0`?",
+   "options": [
+    "Int",
+    "Double",
+    "Float",
+    "String"
+   ],
+   "answer": 1,
+   "explain": "A literal with a decimal point is inferred as **Double** in Swift. Write `12` and it would be `Int`."
+  },
+  {
+   "id": "b1-typ-07",
+   "unit": "types",
+   "type": "hood",
+   "title": "In Swift, types decide memory",
+   "body": "A Swift type isn't just a label. It tells the compiler how many bytes to reserve and which machine instructions to use.\n\nAn `Int` takes 8 bytes and is added with integer instructions; a `Double` takes 8 bytes but uses floating-point instructions; a `Bool` takes 1 byte. That's part of why compiled Swift is fast.",
+   "code": "MemoryLayout<Int>.size     // 8\nMemoryLayout<Bool>.size    // 1\nMemoryLayout<Double>.size  // 8",
+   "takeaway": "Swift types decide memory size and the machine instructions used."
+  },
+  {
+   "id": "b1-typ-08",
+   "unit": "types",
+   "type": "hood",
+   "title": "In TypeScript, types disappear",
+   "body": "TypeScript checks your types, then compiles to plain JavaScript with **every type removed**. The browser or Node never sees them.\n\nSo TypeScript can't check data arriving while the program runs, like an API response or a form. If the server sends `\"12\"` where your type says `number`, nothing stops it. Validating outside data is a separate job (Zod, in the Cybersecurity module).",
+   "takeaway": "TypeScript types are erased at compile time, so runtime data from outside still needs validation.",
+   "recall": {
+    "q": "Why can't TypeScript protect you from a bad API response?",
+    "a": "Its types are erased when it compiles to JavaScript, so nothing checks data at runtime."
+   },
+   "important": true
+  },
+  {
+   "id": "b1-typ-09",
+   "unit": "types",
+   "type": "concept",
+   "title": "The pizza restaurant, in plain JavaScript",
+   "body": "The Scrimba TypeScript course starts with a small pizza shop in plain JavaScript: a `menu` array, `cashInRegister`, an `orderQueue`, and three functions to add pizzas, place orders and complete them.\n\nIt looks fine at a glance, which is the point. It's full of small bugs that JavaScript happily runs.",
+   "takeaway": "The course's pizza app starts as plain JavaScript that looks correct but hides bugs.",
+   "source": "Scrimba Backend · TypeScript · Intro to Pizza app"
+  },
+  {
+   "id": "b1-sx-01",
+   "unit": "types",
+   "type": "ex",
+   "title": "Intro to Pizza app (1)",
+   "ex": {
+    "key": "SCR-TS-01",
+    "format": "scrimba",
+    "where": "Scrimba",
+    "time": "15 min",
+    "context": "Backend path › TypeScript › “Intro to Pizza app (1)”. The challenge is built into the lesson: pause where the instructor sets it, solve it in the lesson's editor, then compare with the solution that follows.",
+    "task": "Three warm-up challenges in plain JavaScript: write `addNewPizza(pizzaObj)` that adds a pizza to the menu; write `placeOrder(pizzaName)` that finds the pizza, adds its price to the cash register, creates an order with status \"ordered\" and adds it to the queue; write `completeOrder(orderId)` that marks an order \"completed\", using a `nextOrderId` counter for ids.",
+    "think": [
+     "What should `placeOrder` do if the pizza name isn't on the menu?",
+     "Why return the new order object from `placeOrder` at all?"
+    ],
+    "hints": null,
+    "accept": null,
+    "link": "https://scrimba.com/backend-path-c0tbi0l98f/~0u5"
+   }
+  },
+  {
+   "id": "b1-typ-10",
+   "unit": "types",
+   "type": "concept",
+   "title": "Rename .js to .ts and bugs appear",
+   "body": "Just renaming the file to `index.ts` makes TypeScript start reading your code, even before you write a single type.\n\nIt immediately flags a `const` being reassigned and a string id passed where a number is compared. The instructor's tip: always hover over red squiggles. The pop-up explains the problem.",
+   "takeaway": "Even untyped code gets checked once it's a .ts file; hover red squiggles to read the explanation.",
+   "source": "Scrimba Backend · TypeScript · Move code to TS"
+  },
+  {
+   "id": "b1-sx-02",
+   "unit": "types",
+   "type": "ex",
+   "title": "Move code to TS",
+   "ex": {
+    "key": "SCR-TS-02",
+    "format": "scrimba",
+    "where": "Scrimba",
+    "time": "5 min",
+    "context": "Backend path › TypeScript › “Move code to TS”. The challenge is built into the lesson: pause where the instructor sets it, solve it in the lesson's editor, then compare with the solution that follows.",
+    "task": "Hover over the red squiggles in the newly renamed TypeScript file and fix the bugs TypeScript has already found, without writing any types yet.",
+    "think": [
+     "Which bugs could TypeScript find with zero type annotations, and how?"
+    ],
+    "hints": null,
+    "accept": null,
+    "link": "https://scrimba.com/backend-path-c0tbi0l98f/~024s"
+   }
+  },
+  {
+   "id": "b1-typ-11",
+   "unit": "types",
+   "type": "concept",
+   "title": "string, number, boolean: lowercase",
+   "body": "The three basic TypeScript types are `string`, `number` and `boolean`, all lowercase.\n\nThe capitalised `String`, `Number` and `Boolean` are JavaScript's constructor functions, a different thing you almost never want as a type. You annotate with a colon after the name.",
+   "code": "let pizzaName: string = \"Margherita\"\nlet price: number = 8\nlet isVeg: boolean = true",
+   "takeaway": "Annotate with `: string`, `: number`, `: boolean`, lowercase, after the variable name.",
+   "source": "Scrimba Backend · TypeScript · Obligatory types basics lesson"
+  },
+  {
+   "id": "b1-sx-03",
+   "unit": "types",
+   "type": "ex",
+   "title": "Obligatory types basics lesson",
+   "ex": {
+    "key": "SCR-TS-03",
+    "format": "scrimba",
+    "where": "Scrimba",
+    "time": "3 min",
+    "context": "Backend path › TypeScript › “Obligatory types basics lesson”. The challenge is built into the lesson: pause where the instructor sets it, solve it in the lesson's editor, then compare with the solution that follows.",
+    "task": "Explicitly type the variables in the lesson with `number` and `boolean`.",
+    "think": [
+     "Hover first: what type has TypeScript already inferred for each?"
+    ],
+    "hints": null,
+    "accept": null,
+    "link": "https://scrimba.com/backend-path-c0tbi0l98f/~0gn"
+   }
+  },
+  {
+   "id": "b1-sx-04",
+   "unit": "types",
+   "type": "ex",
+   "title": "Add type to orderId",
+   "ex": {
+    "key": "SCR-TS-04",
+    "format": "scrimba",
+    "where": "Scrimba",
+    "time": "4 min",
+    "context": "Backend path › TypeScript › “Add type to orderId”. The challenge is built into the lesson: pause where the instructor sets it, solve it in the lesson's editor, then compare with the solution that follows.",
+    "task": "Give the `orderId` parameter of `completeOrder` a type, then follow the new warning that appears and fix the bug it reveals.",
+    "think": [
+     "If ids are created with `nextOrderId++`, what type are they really?"
+    ],
+    "hints": null,
+    "accept": null,
+    "link": "https://scrimba.com/backend-path-c0tbi0l98f/~0zio"
+   }
+  },
+  {
+   "id": "b1-typ-12",
+   "unit": "types",
+   "type": "concept",
+   "title": "Your own types for objects",
+   "body": "For objects, you describe the shape once and reuse it. It costs a few lines but every object of that type is now checked: misspell a property or forget one and TypeScript tells you.",
+   "code": "type Person = {\n  name: string\n  age: number\n  isStudent: boolean\n}\nlet person1: Person = { name: \"Joe\", age: 42, isStudent: true }",
+   "takeaway": "A `type` alias describes an object's shape once so every object of that type is checked.",
+   "source": "Scrimba Backend · TypeScript · Defining Custom Types"
+  },
+  {
+   "id": "b1-sx-05",
+   "unit": "types",
+   "type": "ex",
+   "title": "Defining Custom Types",
+   "ex": {
+    "key": "SCR-TS-05",
+    "format": "scrimba",
+    "where": "Scrimba",
+    "time": "3 min",
+    "context": "Backend path › TypeScript › “Defining Custom Types”. The challenge is built into the lesson: pause where the instructor sets it, solve it in the lesson's editor, then compare with the solution that follows.",
+    "task": "Finish the object type so it matches the shape of `person1`.",
+    "think": [
+     "Which properties does `person1` have, and what type is each value?"
+    ],
+    "hints": null,
+    "accept": null,
+    "link": "https://scrimba.com/backend-path-c0tbi0l98f/~05tb"
+   }
+  },
+  {
+   "id": "b1-sx-06",
+   "unit": "types",
+   "type": "ex",
+   "title": "Adding a Pizza type",
+   "ex": {
+    "key": "SCR-TS-06",
+    "format": "scrimba",
+    "where": "Scrimba",
+    "time": "8 min",
+    "context": "Backend path › TypeScript › “Adding a Pizza type”. The challenge is built into the lesson: pause where the instructor sets it, solve it in the lesson's editor, then compare with the solution that follows.",
+    "task": "Create a `Pizza` type with `name` and `price`. Then type the parameter of `addNewPizza` as `Pizza` and fix any new warnings that appear across the app.",
+    "think": [
+     "Where else in the app is a pizza object used without a type?"
+    ],
+    "hints": null,
+    "accept": null,
+    "link": "https://scrimba.com/backend-path-c0tbi0l98f/~04xr"
+   }
+  },
+  {
+   "id": "b1-typ-13",
+   "unit": "types",
+   "type": "concept",
+   "title": "Nested and optional properties",
+   "body": "A type can contain other types: give `address` its own `Address` type and use it inside `Person`.\n\nA `?` after a property name makes it optional: the object is valid with or without it. You'll see how to handle maybe-missing values safely in the next concept.",
+   "code": "type Address = { street: string; city: string }\ntype Person = {\n  name: string\n  address?: Address   // optional\n}",
+   "takeaway": "Types can nest other types, and `prop?:` marks a property as optional.",
+   "source": "Scrimba Backend · TypeScript · Nested object types, Optional properties"
+  },
+  {
+   "id": "b1-sx-07",
+   "unit": "types",
+   "type": "ex",
+   "title": "Nested object types (5)",
+   "ex": {
+    "key": "SCR-TS-07",
+    "format": "scrimba",
+    "where": "Scrimba",
+    "time": "5 min",
+    "context": "Backend path › TypeScript › “Nested object types (5)”. The challenge is built into the lesson: pause where the instructor sets it, solve it in the lesson's editor, then compare with the solution that follows.",
+    "task": "Move the nested `address` object out of the `Person` type into its own `Address` type, with no red errors left. This wasn't taught directly, so look it up if you're stuck.",
+    "think": [
+     "How would you write a type for an object inside another type?"
+    ],
+    "hints": null,
+    "accept": null,
+    "link": "https://scrimba.com/backend-path-c0tbi0l98f/~0452"
+   }
+  },
+  {
+   "id": "b1-typ-14",
+   "unit": "types",
+   "type": "concept",
+   "title": "Typing arrays",
+   "body": "Add `[]` after a type to mean “an array of these”. TypeScript can often infer it, but writing it makes intent clear, especially for arrays that start empty.",
+   "code": "let people: Person[] = [person1, person2]\nlet orderQueue: Order[] = []   // empty, so infer can't help",
+   "takeaway": "`Type[]` means an array of that type; write it explicitly for arrays that start empty.",
+   "source": "Scrimba Backend · TypeScript · Typing arrays"
+  },
+  {
+   "id": "b1-sx-08",
+   "unit": "types",
+   "type": "ex",
+   "title": "Adding an Order type",
+   "ex": {
+    "key": "SCR-TS-08",
+    "format": "scrimba",
+    "where": "Scrimba",
+    "time": "4 min",
+    "context": "Backend path › TypeScript › “Adding an Order type”. The challenge is built into the lesson: pause where the instructor sets it, solve it in the lesson's editor, then compare with the solution that follows.",
+    "task": "Create an `Order` type with `id`, `pizza` and `status`. Work out each property's type by reading how orders are built in the code.",
+    "think": [
+     "Should `pizza` be a string, or something more specific?"
+    ],
+    "hints": null,
+    "accept": null,
+    "link": "https://scrimba.com/backend-path-c0tbi0l98f/~0yf4"
+   }
+  },
+  {
+   "id": "b1-sx-09",
+   "unit": "types",
+   "type": "ex",
+   "title": "Typing arrays",
+   "ex": {
+    "key": "SCR-TS-09",
+    "format": "scrimba",
+    "where": "Scrimba",
+    "time": "3 min",
+    "context": "Backend path › TypeScript › “Typing arrays”. The challenge is built into the lesson: pause where the instructor sets it, solve it in the lesson's editor, then compare with the solution that follows.",
+    "task": "Create an array containing `person1` and `person2` and type it explicitly as an array of `Person`.",
+    "think": [
+     "Hover the array before typing it: what does TypeScript infer?"
+    ],
+    "hints": null,
+    "accept": null,
+    "link": "https://scrimba.com/backend-path-c0tbi0l98f/~07fl"
+   }
+  },
+  {
+   "id": "b1-typ-15",
+   "unit": "types",
+   "type": "concept",
+   "title": "Change a type, find every bug",
+   "body": "When the course adds an `id` to the `Pizza` type, TypeScript instantly marks every place that now builds a pizza without one.\n\nThat's the everyday superpower of types: you change something in one place, and the compiler hands you a list of everything else that must change.",
+   "takeaway": "Changing a type makes the compiler list every place in the code that needs updating.",
+   "source": "Scrimba Backend · TypeScript · Add ids to pizzas"
+  },
+  {
+   "id": "b1-typ-16",
+   "unit": "types",
+   "type": "concept",
+   "title": "Function return types, void and any",
+   "body": "- Write a return type after the parameters: `function getPizza(): Pizza`.\n- `void` means a function returns nothing useful, like `addNewPizza`, which just pushes.\n- `any` switches checking off completely. The course's one rule: **don't use it**. If you truly don't know a type, `unknown` is the safe choice; it's covered later.",
+   "takeaway": "Annotate return types, use `void` for no result, and avoid `any`, which disables checking.",
+   "recall": {
+    "q": "Why should you avoid `any` in TypeScript?",
+    "a": "It turns off type checking for that value, so TypeScript can no longer catch mistakes with it."
+   },
+   "important": true,
+   "source": "Scrimba Backend · TypeScript · Function return types, Void return type, TS-specific types: any, Be explicit whenever you can"
+  },
+  {
+   "id": "b1-sx-10",
+   "unit": "types",
+   "type": "ex",
+   "title": "Add automatic ids to menu items",
+   "ex": {
+    "key": "SCR-TS-10",
+    "format": "scrimba",
+    "where": "Scrimba",
+    "time": "8 min",
+    "context": "Backend path › TypeScript › “Add automatic ids to menu items”. The challenge is built into the lesson: pause where the instructor sets it, solve it in the lesson's editor, then compare with the solution that follows.",
+    "task": "Part 1: add a `nextPizzaId` counter and use it for menu items. Part 1.5: make `addNewPizza` assign the id itself, so callers no longer pass one. TypeScript will still complain at the end; that's expected until the next lessons.",
+    "think": [
+     "Why is it safer for `addNewPizza` to assign the id than for every caller to?"
+    ],
+    "hints": null,
+    "accept": null,
+    "link": "https://scrimba.com/backend-path-c0tbi0l98f/~0ydv"
+   }
+  },
+  {
+   "id": "b1-typ-17",
+   "unit": "types",
+   "type": "concept",
+   "title": "Partial and Omit: types from types",
+   "body": "**Utility types** build new types from existing ones:\n\n- `Partial<User>` makes every property optional, perfect for an update that changes only some fields.\n- `Omit<Pizza, \"id\">` is a Pizza without its id, perfect for “new pizza, id not assigned yet”.",
+   "code": "function updateUser(id: number, updates: Partial<User>) { … }\nfunction addNewPizza(p: Omit<Pizza, \"id\">): Pizza { … }",
+   "takeaway": "`Partial<T>` makes all properties optional; `Omit<T, \"key\">` removes properties from a type.",
+   "recall": {
+    "q": "When would you use `Partial<User>` vs `Omit<User, \"id\">`?",
+    "a": "Partial for updates where any field may be missing; Omit when everything is required except the listed fields, like a new object without an id."
+   },
+   "important": true,
+   "source": "Scrimba Backend · TypeScript · Utility Types & Partial, Omit Utility Type"
+  },
+  {
+   "id": "b1-sx-11",
+   "unit": "types",
+   "type": "ex",
+   "title": "Utility Types & Partial",
+   "ex": {
+    "key": "SCR-TS-11",
+    "format": "scrimba",
+    "where": "Scrimba",
+    "time": "10 min",
+    "context": "Backend path › TypeScript › “Utility Types & Partial”. The challenge is built into the lesson: pause where the instructor sets it, solve it in the lesson's editor, then compare with the solution that follows.",
+    "task": "Write `updateUser(id, updates)` that finds the user with that id and applies only the properties in `updates`, using `Object.assign`. Then type `updates` properly.",
+    "think": [
+     "`updates` might contain just a username. What type describes “some of a User's properties”?"
+    ],
+    "hints": null,
+    "accept": null,
+    "link": "https://scrimba.com/backend-path-c0tbi0l98f/~06ma"
+   }
+  },
+  {
+   "id": "b1-sx-12",
+   "unit": "types",
+   "type": "ex",
+   "title": "Omit Utility Type",
+   "ex": {
+    "key": "SCR-TS-12",
+    "format": "scrimba",
+    "where": "Scrimba",
+    "time": "8 min",
+    "context": "Backend path › TypeScript › “Omit Utility Type”. The challenge is built into the lesson: pause where the instructor sets it, solve it in the lesson's editor, then compare with the solution that follows.",
+    "task": "Write `addNewUser` that takes a user without an id, creates a full `User` with an id from a counter, adds it to the users array and returns it.",
+    "think": [
+     "What should the parameter's type be, if it's a User minus the id?"
+    ],
+    "hints": null,
+    "accept": null,
+    "link": "https://scrimba.com/backend-path-c0tbi0l98f/~0yoq"
+   }
+  },
+  {
+   "id": "b1-sx-13",
+   "unit": "types",
+   "type": "ex",
+   "title": "Fix TS warnings with Omit",
+   "ex": {
+    "key": "SCR-TS-13",
+    "format": "scrimba",
+    "where": "Scrimba",
+    "time": "5 min",
+    "context": "Backend path › TypeScript › “Fix TS warnings with Omit”. The challenge is built into the lesson: pause where the instructor sets it, solve it in the lesson's editor, then compare with the solution that follows.",
+    "task": "Back in the pizza app, fix the remaining warnings by typing `addNewPizza`'s parameter as a Pizza without its `id`, and have it return the full `Pizza`.",
+    "think": [
+     "Why is `Omit` a better fit here than `Partial`?"
+    ],
+    "hints": null,
+    "accept": null,
+    "link": "https://scrimba.com/backend-path-c0tbi0l98f/~04av"
+   }
+  },
+  {
+   "id": "b1-swf-01",
+   "unit": "types",
+   "type": "concept",
+   "title": "Swift naming, comments and interpolation",
+   "body": "Swift's style, compared with JavaScript:\n\n- Variables and functions use `camelCase`; types use `UpperCamelCase`, the same as JS.\n- Comments are `//` and `/* */`, the same.\n- Instead of JS's template literal `` `Hi ${name}` ``, Swift writes `\"Hi \\(name)\"`.",
+   "code": "let firstName = \"Nura\"\nprint(\"Hello, \\(firstName)!\")   // Hello, Nura!",
+   "takeaway": "Swift uses camelCase like JS, and `\\(value)` inside a string where JS uses `${value}`.",
+   "source": "iOS course · [Swift Deep Dive] Naming Conventions, Commenting and String Interpolation"
+  },
+  {
+   "id": "b1-swf-02",
+   "unit": "types",
+   "type": "concept",
+   "title": "Storing data: variables and arrays",
+   "body": "In Dicee, you stored the six dice images in an array and picked one by index. A variable is a named box, and an array is a numbered row of boxes, starting at 0.\n\nThat's the same model as JavaScript, with one difference: a Swift array holds only one type, which the compiler enforces.",
+   "code": "var diceImages = [\"DiceOne\", \"DiceTwo\", \"DiceThree\"]\nprint(diceImages[0])   // DiceOne",
+   "takeaway": "Variables are named boxes; arrays are 0-indexed rows of one type of value.",
+   "source": "iOS course · Storing Data using Variables and Arrays"
+  },
+  {
+   "id": "b1-swf-03",
+   "unit": "types",
+   "type": "concept",
+   "title": "var: a box whose type is fixed",
+   "body": "`var` declares a variable you can change. Its **value** can change, but its **type** can't: once it's an `Int`, it stays an `Int`.\n\nIn JavaScript, `let x = 5; x = \"five\"` is fine. In Swift it's a compile error, which is static typing at work.",
+   "code": "var lives = 3\nlives = 2          // ✅ new value, same type\nlives = \"two\"      // ❌ type can't change",
+   "takeaway": "A Swift `var` can change value but never type.",
+   "source": "iOS course · [Swift Deep Dive] Variables"
+  },
+  {
+   "id": "b1-swf-04",
+   "unit": "types",
+   "type": "concept",
+   "title": "Arrays crash where JavaScript shrugs",
+   "body": "Swift arrays are typed, like `[String]` or `[Int]`, and grow with `.append()`.\n\nThe big difference from JavaScript: reading past the end. JS returns `undefined` and carries on. Swift stops the app with “Index out of range”, because returning nothing silently would hide a bug.",
+   "code": "let names: [String] = [\"Ann\", \"Bo\"]\nnames[5]   // Fatal error: Index out of range",
+   "takeaway": "Swift arrays are typed and crash on out-of-range indexes instead of returning undefined.",
+   "recall": {
+    "q": "What happens when you read past the end of an array in Swift vs JavaScript?",
+    "a": "Swift crashes with “Index out of range”; JavaScript returns undefined."
+   },
+   "important": true,
+   "source": "iOS course · [Swift Deep Dive] Arrays"
+  },
+  {
+   "id": "b1-swf-05",
+   "unit": "types",
+   "type": "concept",
+   "title": "let: constants by default",
+   "body": "`let` declares a constant: set once, never changed. Swift's style is to use `let` everywhere you can, and Xcode even warns when a `var` is never changed.\n\nNote the trap if you come from JS: Swift's `let` is like JS's `const`, not JS's `let`.",
+   "code": "let maxLives = 3\nmaxLives = 4   // ❌ cannot assign to a let constant",
+   "takeaway": "Swift's `let` means constant (like JS `const`); prefer it whenever a value won't change.",
+   "source": "iOS course · [Swift Deep Dive] Constants, the Range Operator and Randomisation"
+  },
+  {
+   "id": "b1-swf-06",
+   "unit": "types",
+   "type": "concept",
+   "title": "Ranges and random numbers",
+   "body": "Swift has two range operators:\n\n- `1...6` is closed: 1 to 6 including 6\n- `0..<6` is half-open: 0 to 5, perfect for array indexes\n\nRandom values come straight from the type: `Int.random(in: 1...6)`. In Dicee you could also use `diceImages.randomElement()`, which, interestingly, returns an optional. You'll see why next concept.",
+   "code": "let roll = Int.random(in: 1...6)\nlet face = diceImages[Int.random(in: 0..<diceImages.count)]",
+   "takeaway": "`a...b` includes b, `a..<b` stops before it; types offer `.random(in:)`.",
+   "source": "iOS course · How to Randomise the Dice Images; Constants, the Range Operator and Randomisation"
+  },
+  {
+   "id": "b1-swf-07",
+   "unit": "types",
+   "type": "concept",
+   "title": "if/else: only real Booleans allowed",
+   "body": "Swift's `if` looks like JavaScript's without the brackets, but it's stricter: the condition must be an actual `Bool`.\n\nJavaScript accepts anything “truthy”, so `if (count)` runs for any non-zero number. Swift makes you say what you mean: `if count > 0`.",
+   "code": "let count = 3\nif count > 0 { print(\"Has items\") }\nif count { }   // ❌ Int is not a Bool",
+   "takeaway": "Swift `if` conditions must be real Bools; there's no JavaScript-style truthiness.",
+   "source": "iOS course · [Swift Deep Dive] If-Else Control Flow"
+  },
+  {
+   "id": "b1-swf-08",
+   "unit": "types",
+   "type": "concept",
+   "title": "Loops: for-in and while",
+   "body": "Swift loops over anything it can walk through: ranges, arrays, dictionaries. There's no C-style `for (i = 0; i < n; i++)`.\n\n`while` repeats until a condition is false. In FlashChat's typing animation and the Fibonacci exercise you used both.",
+   "code": "for i in 1...3 { print(i) }          // 1 2 3\nfor name in names { print(name) }\nwhile lives > 0 { lives -= 1 }",
+   "takeaway": "Swift uses for-in over ranges and collections, plus while loops; no C-style for loop.",
+   "source": "iOS course · [Swift Deep Dive] Loops"
+  },
+  {
+   "id": "b1-swf-09",
+   "unit": "types",
+   "type": "concept",
+   "title": "The ternary operator",
+   "body": "`condition ? valueIfTrue : valueIfFalse` picks one of two values in a single expression. It works exactly as in JavaScript.\n\nIn Todoey you used it to show a checkmark: `cell.accessoryType = item.done ? .checkmark : .none`. Use it for short choices, and `if/else` when there's real logic.",
+   "code": "let label = score >= 50 ? \"Pass\" : \"Fail\"",
+   "takeaway": "The ternary `a ? b : c` chooses between two values in one expression, same as JS.",
+   "source": "iOS course · [Advanced Swift] The Swift Ternary Operator"
+  },
+  {
+   "id": "b1-ex-m8b",
+   "unit": "types",
+   "type": "ex",
+   "title": "Rebuild Magic 8 Ball from a ticket",
+   "ex": {
+    "key": "IOS-104",
+    "format": "ticket",
+    "where": "Xcode",
+    "time": "30 min",
+    "context": "Purpose: rebuild the Swift basics challenge from scratch, now that you know why arrays, constants and random ranges work the way they do.",
+    "task": "Build a one-screen app: an image of a Magic 8 Ball and an “Ask” button. Each tap shows one of five ball images at random.",
+    "accept": [
+     "The five image names live in one `let` array",
+     "A tap picks a random image using a range or `randomElement()`",
+     "The app can never crash from a bad index, even if you add a sixth image later",
+     "No warning in Xcode about a `var` that's never changed"
+    ],
+    "think": [
+     "Which is safer for picking an image: `Int.random(in: 0...4)` or `0..<images.count`? Why?",
+     "`randomElement()` returns an optional. How will you handle it without `!`?"
+    ],
+    "hints": [
+     "Use `images.indices.randomElement()` or `Int.random(in: 0..<images.count)`.",
+     "The course's image assets are in its resources if you don't have your own."
+    ],
+    "stretch": "Make the same tap also print which answer number came up, using string interpolation."
+   }
+  },
+  {
+   "id": "b1-typ-18",
+   "unit": "types",
+   "type": "concept",
+   "title": "Next: values that might not exist",
+   "body": "Types promise what a value is. But some values might not exist at all: a user with no email, a pizza that isn't on the menu, `randomElement()` on an empty array.\n\nHow a language represents “nothing” turns out to be one of the most expensive decisions in computing history.",
+   "takeaway": "Some values may be missing, and representing “nothing” safely needs its own idea."
+  },
+  {
+   "id": "b1-opt-01",
+   "unit": "optionals",
+   "type": "hook",
+   "title": "The billion-dollar mistake",
+   "body": "In 1965, Tony Hoare was designing the language ALGOL W and added the **null reference**, a value meaning “nothing here” that any reference could hold. He did it because it was easy to implement.\n\nIn 2009 he publicly called it his billion-dollar mistake. Its descendants are the errors you've already met: `Cannot read properties of undefined` and `Unexpectedly found nil`.",
+   "takeaway": "Tony Hoare introduced null in 1965 and later called it his billion-dollar mistake.",
+   "recall": {
+    "q": "Who invented the null reference, and what did he later call it?",
+    "a": "Tony Hoare, in ALGOL W in 1965; he called it his billion-dollar mistake."
+   },
+   "important": true
+  },
+  {
+   "id": "b1-opt-02",
+   "unit": "optionals",
+   "type": "concept",
+   "title": "Why null is dangerous",
+   "body": "The problem isn't having a way to say “nothing”. Programs genuinely need one: a user may have no email.\n\nThe problem is that with classic null, **any** variable might secretly be empty, and nothing forces you to check. So you forget, once, in production.",
+   "takeaway": "Null is dangerous because any variable might be empty and nothing forces you to check."
+  },
+  {
+   "id": "b1-opt-03",
+   "unit": "optionals",
+   "type": "concept",
+   "title": "Happy path vs sad path",
+   "body": "The Scrimba course names the habit that null exploits. On the **happy path** you assume everything works: the pizza exists, the order is found. The **sad path** is what happens when it doesn't.\n\n`menu.find(...)` returns `undefined` when nothing matches. Code that only handles the happy path crashes the first time someone orders a pizza that isn't on the menu.",
+   "takeaway": "Handle the sad path: lookups like `find` can return nothing, and code must cope.",
+   "source": "Scrimba Backend · TypeScript · Defensive coding"
+  },
+  {
+   "id": "b1-opt-04",
+   "unit": "optionals",
+   "type": "concept",
+   "title": "The fix: make “maybe” part of the type",
+   "body": "Swift and TypeScript (with strict checks on) split types in two: “definitely a String” and “maybe a String”.\n\nIn Swift the maybe-type is written `String?`, an **optional**. You can't use a `String?` where a `String` is needed until you've checked it, so forgetting becomes a compile error instead of a crash.",
+   "code": "var email: String? = nil   // maybe a String\nlet name: String = \"Nura\"  // definitely a String",
+   "takeaway": "Optionals put “might be missing” into the type, so the compiler forces you to check.",
+   "recall": {
+    "q": "How do optionals fix the null problem?",
+    "a": "They make “might be missing” part of the type, so the compiler won't let you use the value until you've checked it."
+   },
+   "important": true,
+   "source": "iOS course · [Swift Deep Dive] Defining and Unwrapping Optionals"
+  },
+  {
+   "id": "b1-opt-05",
+   "unit": "optionals",
+   "type": "concept",
+   "title": "Unwrapping: if let and guard let",
+   "body": "To use an optional, you **unwrap** it, checking for a value and naming it:\n\n- `if let` runs a block only when there's a value.\n- `guard let` exits early when there isn't, and keeps the value for the rest of the function.\n\nUse `guard` when “no value” means “stop here”; it keeps the main code un-indented.",
+   "code": "if let email = user.email {\n  send(to: email)\n}\n\nguard let email = user.email else { return }\nsend(to: email)   // email is a plain String here",
+   "takeaway": "`if let` handles the value inside a block; `guard let` exits early and keeps the value afterwards.",
+   "recall": {
+    "q": "When is `guard let` better than `if let`?",
+    "a": "When a missing value means the function should stop; guard exits early and leaves the unwrapped value available for the rest of the function."
+   },
+   "important": true,
+   "source": "iOS course · Guard Let vs. If Let When to Use Which?"
+  },
+  {
+   "id": "b1-opt-06",
+   "unit": "optionals",
+   "type": "quiz",
+   "title": "Dictionary lookups",
+   "body": "In your Egg Timer, `eggTimes[\"Soft\"]` looked up a cooking time. What type does a Swift dictionary lookup return?",
+   "options": [
+    "Int",
+    "Int? (an optional Int)",
+    "It crashes if the key is missing",
+    "Any"
+   ],
+   "answer": 1,
+   "explain": "The key might not exist, so the lookup returns an **optional**, `Int?`. That's why you had to unwrap it, or use `!`, in the Egg Timer."
+  },
+  {
+   "id": "b1-opt-07",
+   "unit": "optionals",
+   "type": "concept",
+   "title": "?. and ??: the same in Swift and TypeScript",
+   "body": "Two shortcuts work almost identically in both languages:\n\n- **Optional chaining** `a?.b`: if `a` is missing, the whole thing is missing instead of crashing.\n- **Nil coalescing** `a ?? fallback`: use `a` if it exists, else the fallback.\n\nYou used both in the BMI Calculator.",
+   "code": "// Swift\nlet city = user.address?.city ?? \"Unknown\"\n// TypeScript\nconst city = user.address?.city ?? \"Unknown\"",
+   "takeaway": "`?.` stops safely at a missing value and `??` supplies a default, in both Swift and TypeScript.",
+   "recall": {
+    "q": "What do `?.` and `??` do?",
+    "a": "`?.` returns nothing instead of crashing if a value is missing; `??` gives a fallback when the value is missing."
+   },
+   "important": true,
+   "source": "iOS course · [Swift Deep Dive] Optional Binding, Chaining, and the Nil Coalescing Operator"
+  },
+  {
+   "id": "b1-opt-08",
+   "unit": "optionals",
+   "type": "hood",
+   "title": "An optional is just an enum",
+   "body": "There's no magic inside Swift's optionals. `Optional` is an ordinary enum with two cases: `.none`, and `.some` carrying the value. `String?` is shorthand for `Optional<String>`, and `nil` is `.none`.\n\nThat's why you can `switch` over an optional like any enum. JavaScript instead has two separate empty values: `undefined` (never set) and `null` (deliberately empty).",
+   "code": "enum Optional<Wrapped> {\n  case none\n  case some(Wrapped)\n}",
+   "takeaway": "Swift's Optional is an enum with `.none` and `.some(value)`; JS has both `undefined` and `null`.",
+   "source": "iOS course · Advanced Swift Optionals"
+  },
+  {
+   "id": "b1-opt-09",
+   "unit": "optionals",
+   "type": "concept",
+   "title": "Every ! is a crash waiting",
+   "body": "Force unwrapping, `value!`, says “trust me, it's there”. When you're wrong, the app crashes with “Unexpectedly found nil while unwrapping an Optional value”.\n\nThe course's apps use `!` in places to keep code short. In your own code, treat each `!` as a bet, and prefer `guard let` or `??`, which make the assumption visible.",
+   "takeaway": "Force unwrapping with `!` crashes when the value is nil; prefer `guard let` or `??`.",
+   "recall": {
+    "q": "What does force unwrapping risk?",
+    "a": "A crash (“Unexpectedly found nil”) whenever the optional turns out to be nil."
+   },
+   "important": true
+  },
+  {
+   "id": "b1-opt-10",
+   "unit": "optionals",
+   "type": "concept",
+   "title": "Optional in TypeScript: `| undefined`",
+   "body": "TypeScript writes “maybe” as a union with `undefined`. `menu.find(...)` returns `Pizza | undefined`, and TypeScript won't let you read `.price` until you've checked.\n\nOptional properties (`email?: string`) mean the same thing: `string | undefined`.",
+   "code": "function getPizzaDetail(id: number): Pizza | undefined {\n  return menu.find(p => p.id === id)\n}",
+   "takeaway": "In TypeScript, `T | undefined` (or `prop?:`) is the optional; you must check before using it.",
+   "source": "Scrimba Backend · TypeScript · Optional properties, Add return type to getPizzaDetail"
+  },
+  {
+   "id": "b1-sx-14",
+   "unit": "optionals",
+   "type": "ex",
+   "title": "Type orderQueue",
+   "ex": {
+    "key": "SCR-TS-14",
+    "format": "scrimba",
+    "where": "Scrimba",
+    "time": "6 min",
+    "context": "Backend path › TypeScript › “Type orderQueue”. The challenge is built into the lesson: pause where the instructor sets it, solve it in the lesson's editor, then compare with the solution that follows.",
+    "task": "Fix the warnings about `orderQueue` by giving it the right array type. Then handle the sad path in `completeOrder`: what should happen when no order matches the id?",
+    "think": [
+     "`orderQueue.find(...)` may return undefined. What should `completeOrder` do then: return early, throw, or log?"
+    ],
+    "hints": null,
+    "accept": null,
+    "link": "https://scrimba.com/backend-path-c0tbi0l98f/~02m2"
+   }
+  },
+  {
+   "id": "b1-sx-15",
+   "unit": "optionals",
+   "type": "ex",
+   "title": "Void return type",
+   "ex": {
+    "key": "SCR-TS-15",
+    "format": "scrimba",
+    "where": "Scrimba",
+    "time": "4 min",
+    "context": "Backend path › TypeScript › “Void return type”. The challenge is built into the lesson: pause where the instructor sets it, solve it in the lesson's editor, then compare with the solution that follows.",
+    "task": "Add explicit return types to `placeOrder` and `completeOrder`. Hover first to see what TypeScript inferred.",
+    "think": [
+     "Why might both return `Order | undefined` rather than just `Order`?"
+    ],
+    "hints": null,
+    "accept": null,
+    "link": "https://scrimba.com/backend-path-c0tbi0l98f/~04dh"
+   }
+  },
+  {
+   "id": "b1-sx-16",
+   "unit": "optionals",
+   "type": "ex",
+   "title": "Add return type to getPizzaDetail",
+   "ex": {
+    "key": "SCR-TS-16",
+    "format": "scrimba",
+    "where": "Scrimba",
+    "time": "6 min",
+    "context": "Backend path › TypeScript › “Add return type to getPizzaDetail”. The challenge is built into the lesson: pause where the instructor sets it, solve it in the lesson's editor, then compare with the solution that follows.",
+    "task": "Part 1: give `getPizzaDetail` a return type of `Pizza` and read the error that follows. Part 2: fix it by declaring the return type that's actually true.",
+    "think": [
+     "`menu.find` can come back empty. What does that do to the honest return type?"
+    ],
+    "hints": null,
+    "accept": null,
+    "link": "https://scrimba.com/backend-path-c0tbi0l98f/~04za"
+   }
+  },
+  {
+   "id": "b1-ex-103",
+   "unit": "optionals",
+   "type": "ex",
+   "title": "Contact a user with missing details",
+   "ex": {
+    "key": "PROB-103",
+    "format": "problem",
+    "where": "Swift playground and VS Code",
+    "time": "25 min",
+    "context": "Purpose: practise handling missing values without crashes, in both languages, so the Swift and TypeScript tools feel like the same idea.",
+    "task": "A user may have an email, a phone, both or neither. Write `contactLine(user)` that returns the email if present, else the phone, else `\"no contact\"`. Write it in Swift and in TypeScript.",
+    "examples": "{ name: \"Ann\", email: \"a@x.com\" }   → \"a@x.com\"\n{ name: \"Bo\", phone: \"0171\" }        → \"0171\"\n{ name: \"Cy\" }                       → \"no contact\"",
+    "constraints": [
+     "No force unwrapping (`!`) in Swift",
+     "No `any` in TypeScript",
+     "Treat an empty string as missing too"
+    ],
+    "think": [
+     "Can you write the happy case in one line with `??`? What breaks when the email is an empty string?",
+     "In Swift, would `guard let` or `??` read better here?"
+    ],
+    "hints": [
+     "Swift: `user.email ?? user.phone ?? \"no contact\"` gets you most of the way.",
+     "For empty strings, filter first: in Swift `user.email.flatMap { $0.isEmpty ? nil : $0 }`, in TypeScript `user.email || undefined`."
+    ],
+    "stretch": "Return a typed result instead of a string: in Swift an enum with `.email`, `.phone` and `.none`; in TypeScript a union type."
+   }
+  },
+  {
+   "id": "b1-opt-11",
+   "unit": "optionals",
+   "type": "concept",
+   "title": "Batch 1 done: what's next",
+   "body": "You've gone from switches to bits, from bits to fixed-size numbers, and from numbers to types that stop you misusing them, including values that might not exist.\n\nNext batch: **Big O** (how code slows down as data grows), **packets** (how data crosses the internet), **learning from data** (the idea behind AI) and **hexadecimal**.",
+   "takeaway": "Batch 1 covered bits, overflow, types and optionals; batch 2 starts Big O, packets, learning from data and hex."
+  }
+ ]
+}
