@@ -28,21 +28,9 @@
    "id": "b1-bits-01",
    "unit": "bits",
    "type": "hook",
-   "title": "Your code has to talk to hardware",
-   "body": "Every app, however fancy, does two jobs: it **stores data** and it **works on that data**.\n\nTake the Mac Calculator doing 12 + 30. The 12 and the 30 have to be kept somewhere while you type. Something has to actually add them. The 42 has to be kept somewhere too, so it can be shown on screen.\n\nThose jobs are done by different parts of the machine:\n\n- **CPU:** does the work. Arithmetic (add, subtract, multiply) and logic (is A bigger than B? are both true?). It keeps nothing long-term.\n- **Registers:** tiny slots inside the CPU holding the few values it's using right now. An Apple M-series chip has 31 general-purpose ones. The fastest storage there is.\n- **RAM:** working memory for apps that are running. Gigabytes in size. Wiped when the power goes off.\n- **SSD / HDD:** long-term storage for your files and apps. Hundreds of gigabytes or more. Keeps everything with the power off, but it's the slowest.\n\nThe pattern: the closer a part sits to the CPU, the **faster and smaller** it is. For 12 + 30, the numbers move from RAM into registers, the CPU adds them, and the 42 goes back to RAM.\n\n**The catch:** none of these parts understands “12” or “hello”. The CPU is built from transistors, and each one can only be in one of two physical states. RAM and SSDs also hold nothing but physical states. So when you write `let total = 12 + 30`, your data must be turned into physical states the hardware can hold and act on, then turned back.\n\nPicture each state as a light switch: on or off. A 3 MB photo is about **24 million** of them. The language between your code and those switches is the **bit**, and that's what this unit is about. (How transistors and memory physically hold a state comes later, after the courses.)",
-   "takeaway": "Programs store data and compute through hardware (CPU, registers, RAM, SSD), and that hardware only holds physical states, so all data must become those states.",
-   "recall": {
-    "q": "Which part does the arithmetic, and which parts store data? How do they differ?",
-    "a": "The CPU computes. Registers, RAM and SSD/HDD store: registers are fastest and tiniest (inside the CPU), RAM holds running apps and is wiped without power, SSD/HDD is biggest and slowest and keeps data with the power off."
-   },
-   "important": true,
-   "source": "Node.js course · Buffers: Introduction",
-   "watch": [
-    {
-     "t": "Node · Buffers: Introduction",
-     "url": "https://www.udemy.com/course/understanding-nodejs-core-concepts/learn/lecture/40074958"
-    }
-   ]
+   "title": "Store a photo using only light switches",
+   "body": "Imagine your only tool is a huge wall of light switches. Each switch is either on or off. Nothing in between, no dimmers.\n\nWith only that wall, you have to store a selfie, a song, a WhatsApp message and your bank balance, then read each one back years later, perfectly.\n\nThis isn't a puzzle; it's literally how your phone works. And it isn't only your data: the apps themselves, every message your phone sends over Wi-Fi, and this card are all stored and moved as on/off values. A single 3 MB photo is stored as about **24 million** on/off switches. The next few cards show how a pattern of switches can mean a number, a letter or a colour.",
+   "takeaway": "Computers store everything using only switches that are on or off."
   },
   {
    "id": "b1-bits-02",
@@ -193,6 +181,25 @@
     "stretch": "Type your birth year in decimal, read it in binary, and count how many bits it needs. Check: 2¹⁰ = 1,024 and 2¹¹ = 2,048.",
     "link": "https://www.udemy.com/course/understanding-nodejs-core-concepts/learn/lecture/40181214"
    }
+  },
+  {
+   "id": "b1-bits-07",
+   "unit": "bits",
+   "type": "hood",
+   "title": "What a bit physically is",
+   "body": "“Switch” is a metaphor. The same 0 or 1 is stored or sent in whatever way suits the job:\n\n- **In the CPU:** a transistor, a microscopic switch that either lets current through or blocks it. Apple's M1 chip alone has 16 billion of them.\n- **In RAM:** a tiny capacitor that's charged (1) or empty (0). The charge leaks away, so the memory re-reads and rewrites every bit many times a second. That's why RAM forgets everything when the power goes off.\n- **In your phone's storage, SSDs and USB sticks:** electrons trapped inside a flash memory cell. They stay put with no power, which is why your photos survive a dead battery.\n- **On a hard disk:** tiny patches of the platter magnetised one way or the other.\n- **On a CD or DVD:** microscopic pits and flat areas that reflect a laser differently.\n- **Over Wi-Fi, 4G and 5G:** radio waves. The sender changes the wave's strength or timing in agreed ways, and the receiver turns each change back into bits.\n- **In the first electronic computers:** vacuum tubes, glass valves that looked like light bulbs and either conducted or didn't. ENIAC used about 17,500 of them.\n\nYour code never sees any of this. Swift, JavaScript and Node only ever see the 0s and 1s.",
+   "takeaway": "Bits live as transistors, charge, trapped electrons, magnetism, pits or radio waves; code only sees the 0s and 1s.",
+   "recall": {
+    "q": "Why does RAM lose its contents when the power goes off but flash storage doesn't?",
+    "a": "RAM stores bits as charge in capacitors that leak and must be constantly refreshed; flash traps electrons that stay put without power."
+   },
+   "source": "Node.js course · Buffers: Introduction",
+   "watch": [
+    {
+     "t": "Node · Buffers: Introduction",
+     "url": "https://www.udemy.com/course/understanding-nodejs-core-concepts/learn/lecture/40074958"
+    }
+   ]
   },
   {
    "id": "b1-bits-08",
