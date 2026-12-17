@@ -16,6 +16,11 @@
    "id": "stack",
    "title": "Stack vs heap",
    "concept": "2.2"
+  },
+  {
+   "id": "compile",
+   "title": "Compiled vs interpreted code",
+   "concept": "3.1"
   }
  ],
  "cards": [
@@ -740,6 +745,249 @@
     "link": "https://www.udemy.com/course/understanding-nodejs-core-concepts/learn/lecture/42335698"
    },
    "source": "Node.js course · Learning C - Memory Allocation"
+  },
+  {
+   "id": "b3-cmp-01",
+   "unit": "compile",
+   "type": "hook",
+   "title": "The chip only speaks numbers",
+   "body": "You write this:\n\n```\nlet total = price * qty\n```\n\nThe chip in your Mac has never heard of `let`, `price` or `*`. All it understands are numbered instructions, each a few bytes, along the lines of:\n\n```\nload a register from address X\nload a register from address Y\nmultiply the two registers\nstore the result at address Z\n```\n\nThose instructions are **machine code**: just bytes, read straight out of memory. Every app you've ever run, Xcode, Chrome, Node itself, is a long list of them.\n\nSo something has to **translate** what you write into what the chip runs. There are two basic ways:\n\n- translate the whole program **before** it runs (a **compiler**, used for C and Swift)\n- translate it **while** it runs (an **interpreter**, the starting point for JavaScript)\n\nThe choice explains a lot you've already seen: why Xcode has a Build step and `node app.js` doesn't, why a typo in Swift stops the build but a typo in JavaScript waits until a user hits it, and why apps had to be rebuilt for Apple's own chips.",
+   "takeaway": "The chip runs only numbered machine instructions, so every program has to be translated before or while it runs."
+  },
+  {
+   "id": "b3-cmp-02",
+   "unit": "compile",
+   "type": "concept",
+   "title": "Machine code is just bytes",
+   "body": "Each kind of chip has its own set of instructions, its **instruction set**. Apple silicon (every iPhone, and Macs since late 2020) uses **ARM64**. Intel and AMD PCs use **x86-64**. The same instruction is different bytes on each, so machine code for one won't run on the other.\n\nNobody writes the bytes by hand. There's a readable form called **assembly**, one line per instruction, and a tool called an **assembler** turns it into bytes. One ARM64 line looks like this:\n\n```\nadd x0, x1, x2\n// x0 = x1 + x2 (three registers)\n```\n\nThe Node lecture shows how far apart the levels are: a 15-line C++ program turned into more than 8,000 lines of assembly. Writing everything in assembly would be unbearable, which is why we have languages like C, Swift and JavaScript.\n\nAnd since machine code is bytes, you can read a compiled program in hex, just like the Buffers in batch 2. Every compiled Mac program starts with the same four bytes, a label saying “this is a 64-bit Mac program”:\n\n```\ncf fa ed fe …\n```\n\nYou'll see them yourself in NODE-104.",
+   "takeaway": "Machine code is instruction bytes specific to one chip family (ARM64, x86-64); assembly is its readable form.",
+   "recall": {
+    "q": "Why can't machine code built for an Intel Mac run directly on an M-series Mac?",
+    "a": "Each chip family has its own instruction set. Intel chips use x86-64 and Apple silicon uses ARM64, so the same instruction is different bytes and the M-series chip can't run x86-64 bytes directly."
+   },
+   "watch": [
+    {
+     "t": "Node · Node.js Under the Hood",
+     "url": "https://www.udemy.com/course/understanding-nodejs-core-concepts/learn/lecture/40618888"
+    }
+   ]
+  },
+  {
+   "id": "b3-cmp-03",
+   "unit": "compile",
+   "type": "concept",
+   "title": "Two ways to translate",
+   "body": "The Bits and Bytes video explains this with a translator for an alien mechanic. You've written repair instructions in English; the mechanic only understands their own language. You can hire one of two translators:\n\n- **The interpreter** stays beside you. He reads one instruction, translates it, the mechanic does it, then the next. It's slow, because the mechanic waits each time. But you start right away and see each step happen.\n- **The compiler** takes your whole list, goes away, and comes back with all of it translated. Then he leaves. That took time up front, but from then on the mechanic works straight through at full speed, and you can hand the list over again any time without the translator.\n\n```\n           compiler     interpreter\nwhen       before run   during run\nstart      build first  instant\nspeed      fast         slower\nneeds at   nothing      the\nrun time                interpreter\nerrors     many found   found when\n           at build     line runs\n```\n\nA handy memory trick from the video: an **inter**preter sits *between* you and the machine the whole time; a **com**piler *piles together* the whole program and translates it at once.",
+   "takeaway": "A compiler translates the whole program before it runs; an interpreter translates as it runs. Compiled code starts later but runs faster.",
+   "recall": {
+    "q": "What does a compiler do differently from an interpreter?",
+    "a": "A compiler translates the whole program into machine code before it runs, producing a file that runs on its own. An interpreter reads and runs the program as it goes, every time it runs."
+   },
+   "important": true,
+   "watch": [
+    {
+     "t": "YouTube · Bits and Bytes: Interpreters and Compilers (3 min)",
+     "url": "https://www.youtube.com/watch?v=_C5AHaS1mOA"
+    }
+   ]
+  },
+  {
+   "id": "b3-cmp-04",
+   "unit": "compile",
+   "type": "quiz",
+   "title": "Who notices first?",
+   "body": "You misspell a function name inside an `if` branch that only runs on special days. Nothing calls that branch today. Which language tells you **before the program runs**?",
+   "options": [
+    "JavaScript run with node",
+    "Swift built in Xcode",
+    "Both",
+    "Neither"
+   ],
+   "answer": 1,
+   "explain": "The Swift compiler reads the whole program before building it, sees a call to a function that doesn't exist, and stops the build. Node only looks up the name when that line actually runs, so the mistake waits until the special day comes."
+  },
+  {
+   "id": "b3-cmp-05",
+   "unit": "compile",
+   "type": "concept",
+   "title": "Compile once, run many times",
+   "body": "C and Swift are usually compiled ahead of time. In the Node course's first C lesson:\n\n```\ngcc app.c -o app\n./app\n```\n\nThe first line runs the compiler: it reads `app.c` and writes `app`, a file of machine code. The second runs it. From then on, the compiler isn't needed at all: the lecture points out you could copy `app` to another computer and run it there.\n\nThere's a catch: only to a computer with the **same operating system and the same kind of chip**. Machine code built for a Mac with Apple silicon won't run on Windows, or on an Intel Mac. You need a separate build for each.\n\nYou do this all the time in Xcode. **Build** (⌘B) runs the Swift compiler on your whole project and produces an app. The red errors that appear before anything runs are the compiler refusing to translate.\n\nWhat you get in return:\n\n- **Speed.** The translation already happened, and the compiler had time to optimize the whole program.\n- **Mistakes caught early.** Misspelled names, wrong types and missing imports stop the build.\n- **Nothing extra to install.** Users get the app, not a compiler.",
+   "takeaway": "A compiled program is a stand-alone file of machine code: it runs without the compiler, but only on the OS and chip it was built for.",
+   "recall": {
+    "q": "What can and can't you do with a compiled program file?",
+    "a": "You can run it, copy it and share it without the compiler. But it only runs on the same operating system and chip family it was built for."
+   },
+   "watch": [
+    {
+     "t": "Node · Learning C - Our First App",
+     "url": "https://www.udemy.com/course/understanding-nodejs-core-concepts/learn/lecture/42335684"
+    },
+    {
+     "t": "Node · Node.js Under the Hood",
+     "url": "https://www.udemy.com/course/understanding-nodejs-core-concepts/learn/lecture/40618888"
+    }
+   ]
+  },
+  {
+   "id": "b3-cmp-06",
+   "unit": "compile",
+   "type": "concept",
+   "title": "Interpret as you go",
+   "body": "JavaScript works the other way. There's no build step:\n\n```\nnode app.js\n```\n\n`node` reads your file and runs it straight away. So what is `node`? The C lecture answers: it's itself a compiled program, built from C and C++. Its job is to read JavaScript and carry it out. Your `app.js` stays text; the translating happens inside Node, every time you run it.\n\nWhat you get:\n\n- **Instant start.** Change a line, run again. No waiting for a build.\n- **The same file runs anywhere.** Your `app.js` works on a Mac, Windows or Linux, on any chip, as long as Node is installed there. Node did the per-platform work once, so you don't have to.\n- **Flexibility.** The program can do things only decided while it runs.\n\nWhat you give up: translating while running costs time, and mistakes in a line are found only when that line runs. That used to make JavaScript slow, until engines learned a trick (two cards from now).",
+   "takeaway": "An interpreted language runs straight from source through a program like node; it starts instantly and runs anywhere that program runs.",
+   "recall": {
+    "q": "What is node itself, and what does it do with your app.js?",
+    "a": "node is a compiled program (C++ with V8 inside). It reads your JavaScript and translates and runs it while it goes, every time you run it."
+   },
+   "watch": [
+    {
+     "t": "Node · Learning C - Our First App",
+     "url": "https://www.udemy.com/course/understanding-nodejs-core-concepts/learn/lecture/42335684"
+    }
+   ]
+  },
+  {
+   "id": "b3-cmp-07",
+   "unit": "compile",
+   "type": "concept",
+   "title": "When mistakes show up",
+   "body": "Here's the same kind of typo in both worlds. C first:\n\n```\nif (n > 100) {\n  prinft(\"big\\n\");  // typo\n}\n```\n\nThe compiler refuses straight away, even though `n` is never above 100:\n\n```\nerror: call to undeclared\nfunction 'prinft'\n```\n\nYou saw the same kind of error in the C lesson when `#include <stdio.h>` was missing. Now JavaScript:\n\n```\nfunction checkout(cart) {\n  if (cart.length > 100) {\n    return applyBulkDiscont(cart);\n  }\n  return cart.length;\n}\ncheckout([1, 2, 3]);    // 3, fine\ncheckout(Array(101));\n// ReferenceError:\n// applyBulkDiscont is not defined\n```\n\nNode runs happily, and the typo explodes only for the first customer with more than 100 items, maybe months later.\n\nThat's why people say **build errors are free bug reports**. In JavaScript you get some of those checks back with tools that read the whole program before it runs: **TypeScript** (from batch 1) and linters like ESLint.\n\nCompilers can't catch everything, though. Wrong logic, like adding where you meant to subtract, compiles fine in any language.",
+   "takeaway": "A compiler finds misspelled names and type errors before anything runs; an interpreter finds them only when that line runs, maybe in a user's hands.",
+   "recall": {
+    "q": "Why can a JavaScript typo ship to users while the same typo in Swift can't?",
+    "a": "Swift's compiler checks every line before building and refuses to build. JavaScript only checks a line when it runs, so a typo in a rarely used branch runs fine until someone reaches it."
+   },
+   "watch": [
+    {
+     "t": "Node · Learning C - Our First App",
+     "url": "https://www.udemy.com/course/understanding-nodejs-core-concepts/learn/lecture/42335684"
+    }
+   ]
+  },
+  {
+   "id": "b3-cmp-08",
+   "unit": "compile",
+   "type": "concept",
+   "title": "JIT: compiling while it runs",
+   "body": "For years JavaScript was slow. Then on **2 September 2008** Google released Chrome with a new JavaScript engine, **V8**, built to be fast. A year later Ryan Dahl took V8 and built **Node.js** around it.\n\nThe trick modern engines use is **just-in-time (JIT) compilation**, which mixes both approaches:\n\n1. Start by interpreting, so the program starts instantly.\n2. Watch it run. Which functions are called thousands of times? What kinds of values do they always get?\n3. Compile those **hot** functions into fast machine code, specialised for what was seen.\n4. If an assumption breaks (a function that always got numbers suddenly gets a string), throw that machine code away and go back to the slower version.\n\n```\nfunction add(a, b) {\n  return a + b;\n}\n// V8's first form, bytecode:\n// Ldar a1\n// Add a0\n// Return\n```\n\nThe code block shows V8's first step: every function becomes **bytecode** for V8's interpreter, Ignition. (`node --print-bytecode` shows it; you'll try it in NODE-104.) As a function gets hotter, V8 compiles it with faster and faster compilers: Sparkplug, then Maglev, then TurboFan.\n\nThe Computerphile video shows how big the effect can be: the same Python loop ran about 100 times faster with a JIT switched on. A JIT can even beat ahead-of-time compilers sometimes, because it has seen the real values.\n\nOne correction to the Node lecture: it says V8 turns JavaScript **straight** into machine code, unlike engines that use bytecode. That was true of the original V8. Since 2017, V8 also starts every function as bytecode and compiles only the hot ones.",
+   "takeaway": "A JIT starts by interpreting, watches which code is hot, and compiles that into machine code while the program runs; V8 does this in tiers.",
+   "recall": {
+    "q": "What does V8 do with a function that gets called thousands of times?",
+    "a": "It compiles it from bytecode into optimized machine code while the program runs, based on the values it has seen. If those assumptions break, it throws that code away and falls back."
+   },
+   "important": true,
+   "watch": [
+    {
+     "t": "YouTube · Computerphile: Just In Time (JIT) Compilers",
+     "url": "https://www.youtube.com/watch?v=d7KHAVaX_Rs"
+    },
+    {
+     "t": "Node · Node.js Under the Hood",
+     "url": "https://www.udemy.com/course/understanding-nodejs-core-concepts/learn/lecture/40618888"
+    }
+   ]
+  },
+  {
+   "id": "b3-cmp-09",
+   "unit": "compile",
+   "type": "concept",
+   "title": "What Node is made of",
+   "body": "The Node lecture spends a long time on one question: what is Node, really? Its answer: **a C++ program with V8 built inside it**, plus helpers.\n\n- **V8** runs your JavaScript, with the bytecode and JIT from the last card. It's the same engine that runs JavaScript in Chrome.\n- **libuv**, a C library written for Node, does what plain JavaScript can't: reading files, talking over the network, timers and the event loop.\n- **Node's own C++ code** joins them, so `fs.readFile` in your JavaScript ends up as C++ asking the operating system for a file.\n\n```\nyour app.js\n   ↓\nNode (compiled C++)\n ├─ V8: runs the JS\n └─ libuv: files, network,\n           event loop\n   ↓\noperating system\n```\n\nJavaScript in a browser is deliberately kept away from your files and network for safety. Node adds those powers through libuv and C++. That's why Buffers, which you've already used, are really C memory from `malloc` (from 2.2).\n\nSo when you run `node app.js`, there are layers of both worlds: compiled C++ and C (Node, V8, libuv) running your interpreted and JIT-compiled JavaScript. The event loop gets its own concepts later.",
+   "takeaway": "Node is a compiled C++ program that embeds V8 to run JavaScript and libuv to reach files, the network and the event loop.",
+   "recall": {
+    "q": "What are V8 and libuv each for inside Node?",
+    "a": "V8 runs (interprets and JIT-compiles) your JavaScript. libuv, a C library, handles files, networking, timers and the event loop: things JavaScript alone can't do."
+   },
+   "watch": [
+    {
+     "t": "Node · Node.js Under the Hood",
+     "url": "https://www.udemy.com/course/understanding-nodejs-core-concepts/learn/lecture/40618888"
+    }
+   ]
+  },
+  {
+   "id": "b3-cmp-10",
+   "unit": "compile",
+   "type": "hood",
+   "title": "ARM vs x86, and Rosetta 2",
+   "body": "In 2020 Apple began moving Macs from Intel chips (x86-64) to its own (ARM64). Every compiled Mac app had been built for x86-64, and those bytes mean nothing to an ARM64 chip. Two things made the switch work:\n\n- **Rebuilding.** Developers recompiled their apps for ARM64. Xcode can put both versions in one **universal** app, and the Mac picks the right one.\n- **Rosetta 2.** For apps not rebuilt yet, macOS translates the Intel machine code into ARM64 machine code, mostly once, when the app is installed or first opened, and the rest while it runs.\n\n```\nx86-64 app\n   ↓ Rosetta 2\nARM64 machine code\n   ↓\nM-series chip\n```\n\nRosetta 2 is a compiler too: its input just happens to be machine code instead of source code.\n\nNotice what didn't need any of this: your **JavaScript files**. They were never machine code, so they ran unchanged. Only Node itself (and Chrome, with V8 inside) had to be rebuilt for ARM64. That's the portability you get from interpreted code, paid for by the people who build the interpreter.",
+   "takeaway": "Compiled apps are tied to one instruction set; Apple's move to ARM64 needed rebuilt (universal) apps or Rosetta 2 translating Intel code.",
+   "recall": {
+    "q": "Why did Intel Mac apps need Rosetta 2 on M-series Macs, while JavaScript files didn't?",
+    "a": "Intel apps are x86-64 machine code, which an ARM64 chip can't run, so Rosetta 2 translates it. A .js file is text; only Node itself had to be rebuilt for ARM64."
+   }
+  },
+  {
+   "id": "b3-cmp-11",
+   "unit": "compile",
+   "type": "concept",
+   "title": "Not compiled or interpreted: it depends",
+   "body": "People say “C is compiled” and “JavaScript is interpreted”. The Computerphile video points out that this isn't really true: **any language can be compiled, interpreted or JIT-compiled**. It depends on the program that runs it, the **implementation**.\n\n- **JavaScript** is JIT-compiled in V8, so calling it “interpreted, so slow” is out of date.\n- **Swift** is compiled when you build an app, but a playground or the `swift` REPL in Terminal runs it line by line as you type.\n- **Python** is interpreted by the usual `python3`, while another implementation, PyPy, has a JIT.\n\nThere's one more kind of translator you've used: **TypeScript's compiler, `tsc`**. It doesn't produce machine code. It reads TypeScript, checks the types, and writes plain JavaScript:\n\n```\n// price.ts\nlet total: number = price * qty;\n\n// tsc → price.js\nlet total = price * qty;\n```\n\nTranslating one language into another at the same level is often called **transpiling**. Then V8 takes over as usual. You get compile-time checks and still run JavaScript everywhere.",
+   "takeaway": "Compiled vs interpreted describes an implementation, not a language; tsc translates TypeScript into JavaScript, called transpiling.",
+   "recall": {
+    "q": "Is TypeScript's tsc a compiler? What does it output?",
+    "a": "Yes, a source-to-source compiler (often called a transpiler): it checks types and outputs plain JavaScript, not machine code. That JavaScript is then run by V8."
+   },
+   "watch": [
+    {
+     "t": "YouTube · Computerphile: Just In Time (JIT) Compilers",
+     "url": "https://www.youtube.com/watch?v=d7KHAVaX_Rs"
+    }
+   ]
+  },
+  {
+   "id": "b3-cmp-12",
+   "unit": "compile",
+   "type": "quiz",
+   "title": "Hot functions",
+   "body": "Your Node app calls `price(item)` 50,000 times, always with item objects that look the same. What does V8 most likely do?",
+   "options": [
+    "Interpret it every time, line by line",
+    "Compile it to optimized machine code while the app runs",
+    "Send it to the operating system to compile",
+    "Ask you to run a build step"
+   ],
+   "answer": 1,
+   "explain": "A function called that often is **hot**. V8 starts it as bytecode, notices it's hot and always gets the same kind of object, and compiles it into optimized machine code on the fly. If a different kind of item ever turns up, V8 throws that code away and falls back."
+  },
+  {
+   "id": "b3-cmp-13",
+   "unit": "compile",
+   "type": "bridge",
+   "title": "Connect it: translation everywhere",
+   "body": "You've met this all along:\n\n- **Xcode's Build** and its red errors are the Swift compiler.\n- **`node app.js`** starts instantly because Node interprets and JIT-compiles as it goes.\n- **TypeScript** (batch 1) is a compiler whose output is JavaScript.\n- **NVM** switches Node versions, and each newer Node brings a newer V8 with faster JIT tiers.\n- **Hex dumps** (batch 2) can read compiled programs too, because machine code is bytes.\n\nThis finishes batch 3: how fractions are stored, where values live in memory, how the stack and heap split the work, and how your code becomes instructions the chip runs.\n\nWhere it leads:\n\n- **3.9 Modules, packages and dependencies:** how many files and libraries are put together into one program.\n- **4.2 Processes:** a compiled file becomes a running program, with its own memory (2.1 and 2.2).\n- **Build and deploy** in module 12.",
+   "takeaway": "Build steps, instant node runs, TypeScript and V8 upgrades are all about when and how code gets translated; batch 3 is complete."
+  },
+  {
+   "id": "b3-ex-n104",
+   "unit": "compile",
+   "type": "ex",
+   "title": "Build it, then run it",
+   "ex": {
+    "key": "NODE-104",
+    "format": "ticket",
+    "where": "Terminal · C (clang) and Node",
+    "time": "25 min",
+    "context": "Builds on the Node course's “Learning C - Our First App”. Purpose: see a compiled program's machine code with your own eyes, and compare when C and JavaScript notice a mistake.",
+    "task": "1. Write the lesson's `app.c` (a main that prints a line), build it with `clang app.c -o app` and run `./app`.\n2. Look at the result with `file app` and `xxd app | head -3`.\n3. Misspell `printf` inside an `if` branch that never runs. Try to build. Then make the same kind of typo in a Node script, in a branch that runs only for some inputs, and run it with both kinds of input.",
+    "accept": [
+     "`./app` runs and prints your line",
+     "`file app` says Mach-O 64-bit executable arm64 (or x86_64 on an Intel Mac)",
+     "You found cf fa ed fe at the start of the xxd output",
+     "You wrote down when each language reported the typo: at build time or at run time, and for which input"
+    ],
+    "think": [
+     "Copy `app` to another folder and run it. Does it still need clang? Does it need app.c?",
+     "Why does Node print some output before the error?"
+    ],
+    "hints": [
+     "`clang -S app.c -o app.s` writes the assembly instead; open app.s and count the lines.",
+     "In Node, only the branch that actually runs gets checked for missing names."
+    ],
+    "stretch": "Write a tiny add function in add.js, call it once, and run `node --print-bytecode --print-bytecode-filter=add add.js` to see V8's bytecode for it.",
+    "link": "https://www.udemy.com/course/understanding-nodejs-core-concepts/learn/lecture/42335684"
+   },
+   "source": "Node.js course · Learning C - Our First App"
   }
  ]
 }
