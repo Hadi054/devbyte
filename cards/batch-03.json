@@ -1,0 +1,282 @@
+{
+ "batch": 3,
+ "title": "Floats, memory, the stack and heap, and compiling",
+ "units": [
+  {
+   "id": "float",
+   "title": "Floating-point numbers",
+   "concept": "1.4"
+  }
+ ],
+ "cards": [
+  {
+   "id": "b3-flt-01",
+   "unit": "float",
+   "type": "hook",
+   "title": "0.1 + 0.2 is not 0.3",
+   "body": "Open the browser console, or a Node prompt, and type `0.1 + 0.2`. You'd expect `0.3`. You get:\n\n```\n> 0.1 + 0.2\n0.30000000000000004\n> 0.1 + 0.2 === 0.3\nfalse\n```\n\nThis isn't a JavaScript bug. Swift, Python, C and Java all give the same answer, because they all store fractions the same way.\n\nIt matters more than it looks. A shop checks `if (paid === price)` and refuses a customer who paid exactly the right amount. A timer adds 0.1 seconds ten times and never reaches exactly 1. A stock index loses almost half its value to rounding without anyone noticing (you'll meet that one in a few cards).\n\nPrices, distances, timers, your BMI, the brightness of a pixel: all of them need fractions. This unit shows how a computer stores a fraction in a fixed number of bits, why most fractions come out a tiny bit off, and how to write code that doesn't get bitten by it.",
+   "takeaway": "Computers can't store most fractions exactly, so even 0.1 + 0.2 comes out slightly wrong."
+  },
+  {
+   "id": "b3-flt-02",
+   "unit": "float",
+   "type": "concept",
+   "title": "Why fractions are hard for bits",
+   "body": "Whole numbers were easy: 8 bits give 256 patterns, and each pattern is one whole number, 0 to 255. Nothing in between exists, so nothing gets lost.\n\nFractions break that. Between 0 and 1 alone there are **infinitely many** numbers: 0.5, 0.25, 0.1, 0.333…, 0.0001… But a fixed number of bits still makes a fixed number of patterns. 64 bits is a lot of patterns (about 18 billion billion), yet it's not infinite.\n\nSo the computer picks a set of numbers it *can* store, and every other number gets **rounded to the nearest one in the set**.\n\nYou already do this in decimal. Write ⅓ with four decimal places: `0.3333`. Now add three of them:\n\n```\n0.3333 + 0.3333 + 0.3333\n  = 0.9999   (not 1)\n```\n\nEach ⅓ was rounded a tiny bit down, and the three small errors added up. That's exactly what happened with 0.1 + 0.2. The only difference: in binary, the fraction that can't be written exactly is 0.1, not ⅓. The next card shows why.",
+   "takeaway": "A fixed number of bits can only hold a fixed set of values, so most fractions are rounded to the nearest one that fits.",
+   "recall": {
+    "q": "Why can't a computer store every fraction exactly?",
+    "a": "There are infinitely many fractions but a fixed number of bit patterns, so most values are rounded to the nearest storable one."
+   }
+  },
+  {
+   "id": "b3-flt-03",
+   "unit": "float",
+   "type": "concept",
+   "title": "Binary has its own fraction places",
+   "body": "In decimal, the places after the point are worth tenths, hundredths, thousandths: each one is **÷10**.\n\nBinary works the same way, but each place is **÷2**:\n\n```\nplace    worth\n.1       ½    = 0.5\n.01      ¼    = 0.25\n.001     ⅛    = 0.125\n.0001    1/16 = 0.0625\n```\n\nSome fractions are easy:\n\n- **0.5** = ½ → `0.1` in binary\n- **0.75** = ½ + ¼ → `0.11`\n- **0.625** = ½ + ⅛ → `0.101`\n\nAll exact. Now try **0.1**. No mix of halves, quarters and eighths adds up to exactly one tenth. Written out, it's `0.000110011001100110011…` with `0011` repeating forever, just like ⅓ is `0.333…` in decimal.\n\nThe rule: a fraction is exact in binary only if its bottom number (written in lowest terms) is a power of 2: 2, 4, 8, 16… One tenth has 10 = 2 × 5 at the bottom, and that 5 can never be made from halves. Same for 0.2, 0.3, 0.7, and most of the prices you'll ever see.",
+   "takeaway": "Binary fraction places are ½, ¼, ⅛…, so only fractions built from halves are exact; 0.1 repeats forever.",
+   "recall": {
+    "q": "Why is 0.5 stored exactly but 0.1 isn't?",
+    "a": "0.5 is ½, one binary place. 0.1 is 1/10, and 10 has a factor of 5, so in binary it repeats forever (0.000110011…) and gets cut off."
+   },
+   "important": true
+  },
+  {
+   "id": "b3-flt-04",
+   "unit": "float",
+   "type": "quiz",
+   "title": "Exact or not?",
+   "body": "Which of these values does a computer store **exactly**?",
+   "options": [
+    "0.1",
+    "0.3",
+    "0.375",
+    "0.2"
+   ],
+   "answer": 2,
+   "explain": "0.375 = ¼ + ⅛, so in binary it's `0.011`: three places, done. 0.1, 0.2 and 0.3 all have a 5 hiding in their bottom number (1/10, 1/5, 3/10), so their binary versions repeat forever and get rounded."
+  },
+  {
+   "id": "b3-flt-05",
+   "unit": "float",
+   "type": "concept",
+   "title": "Scientific notation, in binary",
+   "body": "How do you fit both 0.000001 and 6,000,000,000 into the same 64 bits? Science already solved this with **scientific notation**: a few digits, then “move the point this far”.\n\n- 6,500 = 6.5 × 10³\n- 0.0065 = 6.5 × 10⁻³\n\nThe digits (6.5) stay the same; only the power of 10 says where the point goes. The point **floats** left or right, which is where the name **floating point** comes from.\n\nComputers do the same in base 2. Take 6.5:\n\n- 6 = `110`, and .5 = `.1`, so 6.5 = `110.1` in binary\n- move the point two places left: `1.101 × 2²`\n\nSo a floating-point number is stored as three parts:\n\n- **sign:** 1 bit, 0 for plus, 1 for minus\n- **exponent:** how far to move the point (here 2)\n- **fraction:** the digits after the point (here `101`)\n\nEvery chip and language since the mid-1980s agrees on the exact layout, from a standard called **IEEE 754** (1985). That's why 0.1 + 0.2 gives the same strange answer in Swift, JavaScript and C.",
+   "takeaway": "A floating-point number is stored as sign, exponent and fraction: binary scientific notation.",
+   "recall": {
+    "q": "What are the three parts of a floating-point number?",
+    "a": "Sign (plus or minus), exponent (how far the point moves, as a power of 2) and fraction (the digits)."
+   },
+   "important": true
+  },
+  {
+   "id": "b3-flt-06",
+   "unit": "float",
+   "type": "hood",
+   "title": "Inside a 32-bit Float",
+   "viz": "float",
+   "vizVals": [
+    6.5,
+    0.75,
+    0.1,
+    -2
+   ],
+   "body": "Tap a number to see its 32 bits. Start with **6.5** = `1.101 × 2²`:\n\n- **Sign (1 bit):** `0`, positive.\n- **Exponent (8 bits):** `10000001` = 129. The exponent is stored with 127 added, so it never needs its own minus sign: 129 − 127 = **2**. A stored 124 would mean 2⁻³.\n- **Fraction (23 bits):** `101` then zeros. Notice the `1.` in front isn't stored. Every number (except 0) starts with a 1 in binary scientific form, so saving that bit would be a waste. You get it for free.\n\nNow tap **0.1**. The fraction fills all 23 bits with the repeating `1001…` pattern and is rounded off at the end. The “exactly stored” box shows what's really in memory: not 0.1 but 0.100000001490116…\n\nThat gap is the whole story of this unit. 6.5, 0.75 and −2 come out exact; 0.1 doesn't.",
+   "takeaway": "A Float is 1 sign bit, 8 exponent bits (stored +127) and 23 fraction bits; the leading 1 is implied, and 0.1 gets cut off.",
+   "recall": {
+    "q": "In a 32-bit Float, the exponent bits read 129. What's the real exponent, and why?",
+    "a": "2. The exponent is stored with 127 added (129 − 127 = 2) so negative exponents need no sign bit."
+   }
+  },
+  {
+   "id": "b3-flt-07",
+   "unit": "float",
+   "type": "concept",
+   "title": "Float vs Double: how many digits you keep",
+   "body": "The same layout comes in two common sizes:\n\n```\n          Float   Double\nbits         32       64\nsign          1        1\nexponent      8       11\nfraction     23       52\ndigits       ~7   ~15–16\n```\n\n“Digits” means significant digits, counted from the first non-zero one. A Float holds 1234567 or 0.001234567 fine, but 12345678.9 gets rounded to 12345679.\n\nWhere you've used each:\n\n- **Swift** uses `Double` unless you ask otherwise. Write `let x = 0.1` and x is a Double.\n- **UISlider** gives you a `Float`. In BMI Calculator (the course app where two sliders set your height and weight and a button works out your BMI), the lecture prints the raw slider values and they come out with long tails of digits. You then convert them with `Double(...)` or keep them as Float.\n- **JavaScript** has one number type, and it's a 64-bit Double. That's why batch 1's card “Swift crashes, JavaScript drifts” showed JavaScript sliding past its safe limit instead of crashing.\n- **Graphics and machine learning** often use Float or even 16-bit floats: millions of values, where speed and memory matter more than the 8th digit.\n\nSame 0.1, two sizes:\n\n```\nlet f: Float = 0.1\n// stored: 0.100000001490116…\nlet d: Double = 0.1\n// stored: 0.1000000000000000055…\n```",
+   "takeaway": "Float (32 bits) keeps about 7 digits, Double (64 bits) about 15–16; Swift defaults to Double and every JavaScript number is a Double.",
+   "recall": {
+    "q": "How many significant digits do Float and Double keep, roughly?",
+    "a": "Float about 7, Double about 15–16."
+   },
+   "source": "iOS course · Using the UISliders to Calculate the BMI",
+   "watch": [
+    {
+     "t": "iOS · Using the UISliders to Calculate the BMI",
+     "url": "https://www.udemy.com/course/ios-13-app-development-bootcamp/learn/lecture/16253378"
+    }
+   ]
+  },
+  {
+   "id": "b3-flt-08",
+   "unit": "float",
+   "type": "concept",
+   "title": "So what happened to 0.1 + 0.2?",
+   "body": "Here is exactly what happened. In a Double, the nearest storable values are:\n\n```\ntyped  stored\n0.1    0.1000000000000000055…\n0.2    0.2000000000000000111…\n0.3    0.2999999999999999888…\n\n0.1 + 0.2\n     = 0.3000000000000000444…\nprints 0.30000000000000004\n```\n\nBoth inputs were rounded a little **up**. Their sum is then rounded to the nearest Double, which is a different Double from the one `0.3` becomes (that one was rounded a little **down**). Two different bit patterns, so `===` says false.\n\n**The computer isn't bad at maths.** The addition was done perfectly on the values it was given. The trouble happened earlier, when you typed `0.1` and it had to pick the nearest value that fits.\n\nThe same thing catches rounding for display:\n\n```\n(1.005).toFixed(2)\n// \"1.00\", not \"1.01\"\n// 1.005 is stored as\n// 1.00499999999999989…\n```",
+   "takeaway": "0.1 and 0.2 are stored slightly high, so their sum lands on a different Double than 0.3; the maths is exact, the inputs weren't.",
+   "recall": {
+    "q": "Is the computer adding 0.1 and 0.2 wrongly?",
+    "a": "No. The addition is exact for the values stored; 0.1 and 0.2 were already rounded slightly high, so the sum lands just above the Double nearest 0.3."
+   },
+   "important": true
+  },
+  {
+   "id": "b3-flt-09",
+   "unit": "float",
+   "type": "concept",
+   "title": "The gaps get wider as numbers grow",
+   "body": "The fraction part always has the same number of bits (52 in a Double). So a Double always keeps about 16 significant digits, wherever the point sits. Near 1, those digits reach far after the point. Near a billion, they're used up before the point.\n\nThat means the **gap** between one storable Double and the next grows with the number:\n\n```\nnear 1          gap ≈ 2 × 10⁻¹⁶\nnear 1,000,000  gap ≈ 10⁻¹⁰\nnear 2⁵³        gap = 2\n```\n\nAbove 2⁵³ (about 9 thousand million million) the gap is bigger than 1, so a Double can't even hold every **whole** number. That's the reason behind batch 1's `2 ** 53 + 1 === 2 ** 53`. JavaScript names the last safe one:\n\n```\nNumber.MAX_SAFE_INTEGER\n// 9007199254740991 (2⁵³ − 1)\n2**53 + 1 === 2**53\n// true: the +1 has nowhere to go\n2**53 + 2\n// 9007199254740994\n```\n\nThis bites with big IDs. A database ID like 9007199254740993 sent as a JSON number arrives in JavaScript as …992, a different record. That's why many APIs send large IDs as strings, and why JavaScript added `BigInt` for whole numbers of any size.",
+   "takeaway": "Doubles keep ~16 significant digits, so the gap between storable values grows; above 2⁵³ JavaScript can't hold every whole number.",
+   "recall": {
+    "q": "What is Number.MAX_SAFE_INTEGER, and why does it exist?",
+    "a": "9,007,199,254,740,991 (2⁵³ − 1). Above it the gap between Doubles is bigger than 1, so some whole numbers can't be stored and counting skips."
+   }
+  },
+  {
+   "id": "b3-flt-10",
+   "unit": "float",
+   "type": "concept",
+   "title": "When it goes wrong: a stock index loses half its value",
+   "body": "In January 1982 the Vancouver Stock Exchange launched a new index, starting at **1000**. It was recalculated every time a stock price changed, about 3,000 times a day.\n\nAfter each recalculation the program kept three decimal places, but it **cut off** the rest instead of rounding. Cutting always moves the number down, so every update lost a tiny amount, never more than 0.001, and nothing ever pushed it back up.\n\nThe errors were too small to notice on any one day:\n\n```\nper update   at most −0.001\nper day      ~3,000 updates,\n             up to about −3\n22 months    the losses pile up\n```\n\nBy November 1983 the index read about **520**. Recalculated properly, it should have been about **1,099**. The market had gone up while the index said it had nearly halved.\n\nTwo lessons. Small errors become big ones when you repeat a calculation thousands of times. And errors that always lean one way (cutting off) add up, while errors that go either way (proper rounding) tend to cancel out.",
+   "takeaway": "Tiny rounding errors that always lean one way add up; Vancouver's index lost about half its value by cutting decimals instead of rounding.",
+   "recall": {
+    "q": "Why did Vancouver's index drift down instead of staying roughly right?",
+    "a": "Each of ~3,000 daily updates cut off decimals instead of rounding, so every error pushed the same way (down) and they added up instead of cancelling."
+   }
+  },
+  {
+   "id": "b3-flt-11",
+   "unit": "float",
+   "type": "concept",
+   "title": "When it goes wrong: 0.1 seconds in a missile system",
+   "body": "On 25 February 1991, during the Gulf War, a Patriot missile battery in Dhahran, Saudi Arabia, failed to stop an incoming Scud missile. The Scud hit a US Army barracks and killed **28 soldiers**.\n\nThe cause was a clock. The system counted time in tenths of a second and multiplied the count by 0.1 to get seconds. It stored 0.1 in **24 bits**, and as you know, 0.1 has no exact binary form. Each tick was off by about 0.000000095 seconds.\n\nThat sounds like nothing. But the battery had been running for about **100 hours** without a restart:\n\n```\n100 hours = 3,600,000 ticks\n3,600,000 × 0.000000095 s\n  ≈ 0.34 s off\na Scud flies ~1,676 m per second\n0.34 s × 1,676 m/s ≈ 570 m\n```\n\nThe system predicted where the Scud should be next and looked there. With its clock 0.34 s out, it looked in the wrong place (the official report puts the shift at 687 m once everything is counted), saw nothing and didn't fire.\n\nOne honest detail: this system used **fixed point**, not floating point. The root cause is the same one you've learned, though: 0.1 can't be stored exactly in binary, and a repeated tiny error became a deadly one. A fix had already been sent out; it reached Dhahran the day after.",
+   "takeaway": "The Patriot battery stored 0.1 s in 24 bits; after 100 hours the tiny error had grown to 0.34 s and it looked in the wrong place.",
+   "recall": {
+    "q": "How did a 0.1-second clock make the Patriot miss?",
+    "a": "0.1 can't be stored exactly in binary; the tiny error per tick added up over 100 hours to about 0.34 s, so the system looked for the Scud in the wrong place."
+   }
+  },
+  {
+   "id": "b3-flt-12",
+   "unit": "float",
+   "type": "concept",
+   "title": "In practice: money is never a float",
+   "body": "For most things (distances, BMI, animation speeds) a Double's 16 digits are far more than enough. Money is different: people expect every paisa to add up exactly, every time.\n\n**Rule 1: store money as whole numbers of the smallest unit.** ৳120.50 becomes 12050 paisa. Whole numbers below 2⁵³ are exact, so adding and subtracting never drift.\n\n**Rule 2: or use a decimal type.** Swift has `Decimal`, which stores base-10 digits, so 0.1 really is 0.1. Build it from a string or whole numbers, not from a Double literal (that would copy the Double's error in).\n\n**Rule 3: round only when you show the number,** never while you're still calculating.\n\n```\n// JavaScript: whole paisa\nconst price = 12050; // ৳120.50\nconst total = price * 3;\n// 36150, exact\n(total / 100).toFixed(2)\n// \"361.50\", for display only\n\n// Swift: Decimal from strings\nlet a = Decimal(string: \"0.1\")!\nlet b = Decimal(string: \"0.2\")!\na + b == Decimal(string: \"0.3\")!\n// true\n\n// Swift: round for display\nlet bmi = 19.444444\nString(format: \"%.1f\", bmi)\n// \"19.4\"\n```\n\nThe last line of the code is how BMI Calculator (the slider app) shows your result with one decimal: the Double stays full-precision, and only the text is rounded.",
+   "takeaway": "Keep money in whole paisa or use Decimal, and round only when displaying.",
+   "recall": {
+    "q": "How should an app store a price like ৳120.50?",
+    "a": "As a whole number of paisa (12050), or as a Decimal; never as a Double. Round only when displaying."
+   },
+   "important": true,
+   "watch": [
+    {
+     "t": "iOS · Using the UISliders to Calculate the BMI",
+     "url": "https://www.udemy.com/course/ios-13-app-development-bootcamp/learn/lecture/16253378"
+    }
+   ]
+  },
+  {
+   "id": "b3-flt-13",
+   "unit": "float",
+   "type": "concept",
+   "title": "Comparing floats, and three strange values",
+   "body": "Since tiny errors are normal, don't ask “are these exactly equal?”. Ask “are they close enough?”:\n\n```\n0.1 + 0.2 === 0.3\n// false\nMath.abs(0.1 + 0.2 - 0.3) < 1e-9\n// true: close enough\n```\n\nPick the tolerance (`1e-9` here) to suit your numbers: a millionth of a metre is fine for a map, not for a chip factory.\n\nWhole numbers are the exception. Doubles store every whole number up to 2⁵³ exactly, so checks like `floor(x) == x` work. The Calculator app from the course's Advanced Swift module (an iPhone-style calculator you build) uses exactly that to stop you typing a second decimal point: if rounding the display's value down changes it, it already has a fractional part, so the extra dot is ignored.\n\nThe standard also has three special values:\n\n- **Infinity:** `1 / 0` in JavaScript gives `Infinity` instead of crashing. (In Swift, dividing an `Int` by zero crashes; dividing a `Double` by zero gives `inf`.)\n- **−0:** a negative zero. `-0 === 0` is true, so you'll rarely notice it.\n- **NaN,** “not a number”: the result of `0 / 0` or `Math.sqrt(-1)`. NaN isn't equal to anything, **not even itself**: `NaN === NaN` is false. Test it with `Number.isNaN(x)`, or `x.isNaN` in Swift.",
+   "takeaway": "Compare floats with a tolerance; know Infinity, −0 and NaN, and test NaN with Number.isNaN.",
+   "recall": {
+    "q": "What does NaN === NaN give, and how do you test for NaN?",
+    "a": "false: NaN isn't equal to anything, even itself. Use Number.isNaN(x) (or x.isNaN in Swift)."
+   },
+   "watch": [
+    {
+     "t": "iOS · Dealing with the Decimal Place",
+     "url": "https://www.udemy.com/course/ios-13-app-development-bootcamp/learn/lecture/11860580"
+    }
+   ]
+  },
+  {
+   "id": "b3-flt-14",
+   "unit": "float",
+   "type": "quiz",
+   "title": "Which type for a shop's prices?",
+   "body": "You're building a shop app. Each item has a price like ৳99.95 and the cart adds them up. How should you store the prices?",
+   "options": [
+    "Double, it has 16 digits of precision",
+    "Float, it's smaller and faster",
+    "Whole numbers of paisa (or Decimal)",
+    "Strings, converted to numbers when adding"
+   ],
+   "answer": 2,
+   "explain": "Whole paisa (9995) add up exactly, and Swift's `Decimal` stores base-10 digits exactly. A Double would hold 99.95 as 99.9500000000000028…, and after many additions the cart total could be off by a paisa. Float is even worse. Strings still have to become some number type to be added, so the problem just moves."
+  },
+  {
+   "id": "b3-flt-15",
+   "unit": "float",
+   "type": "bridge",
+   "title": "Connect it: where floats show up next",
+   "body": "You've now met floating point in:\n\n- **JavaScript and Node:** every number is a Double, including array indexes, timers and JSON numbers.\n- **Swift:** `Double` by default, `Float` from sliders and graphics, `Decimal` for money.\n- **BMI Calculator:** Float slider values in, Double maths, `%.1f` for display.\n- **The Calculator app:** `floor(x) == x` to tell whole numbers from fractions.\n\nWhere it leads:\n\n- **Vectors and similarity (11.2):** AI models turn a sentence into a long list of floats called an embedding, often hundreds or thousands of them, and compare lists by multiplying and adding. Many models use 16-bit or even smaller floats, trading digits for speed, using exactly the trade-off from the Float vs Double card.\n- **Graphics (module 9):** positions, colours and animation curves are all floats.\n\nNext up: where all these numbers actually live while your program runs, **RAM and memory addresses**.",
+   "takeaway": "Floats run through JavaScript, Swift, graphics and AI embeddings; next, where values live in memory."
+  },
+  {
+   "id": "b3-ex-107",
+   "unit": "float",
+   "type": "ex",
+   "title": "Split the bill without losing a paisa",
+   "ex": {
+    "key": "PROB-107",
+    "format": "problem",
+    "where": "VS Code · JavaScript (or a Swift playground)",
+    "time": "25 min",
+    "context": "Purpose: handle money the way real apps do, in whole paisa, and see with your own eyes why dividing floats fails.",
+    "task": "First, in the console, try `(100 / 3).toFixed(2)`. Three people each paying that much pay 99.99 together, so the bill is a paisa short. Also add `0.1` ten times and look at the result.\n\nThen write `splitBill(totalTaka, people)`. It returns an array of shares **in whole paisa**. The shares must add up exactly to the total, and no two shares may differ by more than 1 paisa.",
+    "examples": "splitBill(100, 3)\n// → [3334, 3333, 3333]\n\nsplitBill(120.5, 2)\n// → [6025, 6025]\n\nsplitBill(10, 4)\n// → [250, 250, 250, 250]",
+    "constraints": [
+     "Convert the total to paisa once, at the start, and round it there",
+     "After that, use only whole-number maths",
+     "people is a whole number, 1 or more"
+    ],
+    "think": [
+     "Why must you round when turning 120.5 taka into paisa, even though it looks exact?",
+     "If the total doesn't divide evenly, how many people pay one extra paisa?",
+     "How would you test that the shares always add up, for thousands of random inputs?"
+    ],
+    "hints": [
+     "Math.round(totalTaka * 100) gives the paisa total.",
+     "Math.floor(paisa / people) is the base share; paisa % people is how many people get one more."
+    ],
+    "stretch": "Write the same function in Swift with `Decimal` input, and add a version that splits by percentages (for example 50%, 30%, 20%) without losing a paisa."
+   }
+  },
+  {
+   "id": "b3-ex-i105",
+   "unit": "float",
+   "type": "ex",
+   "title": "Only one decimal point",
+   "ex": {
+    "key": "IOS-105",
+    "format": "ticket",
+    "where": "Xcode · Swift playground",
+    "time": "20 min",
+    "context": "The Calculator app from the course's Advanced Swift module is an iPhone-style calculator. A bug report: users can type `2.3.6` into the display, and the app crashes when it tries to turn that into a Double. The lecture's fix checks whether the current value is a whole number with `floor`. You'll rebuild that check without the app, as a function on the display text, and then find its weak spot.",
+    "task": "Write `canAddDecimalPoint(display: String) -> Bool`. It returns false if the display already holds a fractional number. Use the floor idea: turn the text into a Double (use `guard let` and stop with `fatalError` and a clear message if it can't be converted), then compare it with its rounded-down value.\n\nThen test it with these displays and write down each result: `\"8\"`, `\"8.5\"`, `\"0\"`, `\"8.0\"`.",
+    "accept": [
+     "The function compiles and uses guard let for the conversion",
+     "\"8\" → true and \"8.5\" → false",
+     "You found the display where the floor check lets a second point through, and explained why",
+     "A fixed version that handles that case"
+    ],
+    "think": [
+     "floor(8.0) == 8.0. What does that mean for a display showing \"8.0\"?",
+     "Is this question really about the number, or about the text?"
+    ],
+    "hints": [
+     "The value 8.0 is a whole number, but the text \"8.0\" already has a point in it.",
+     "A String has a contains method."
+    ],
+    "stretch": "Write a second version that never converts to Double at all. Which version would you ship, and why?",
+    "link": "https://www.udemy.com/course/ios-13-app-development-bootcamp/learn/lecture/11860580"
+   },
+   "source": "iOS course · Dealing with the Decimal Place"
+  }
+ ]
+}

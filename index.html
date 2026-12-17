@@ -58,6 +58,7 @@ code,pre{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
 .body p{margin:0 0 12px;font-size:18px;line-height:1.5}
 .body ul{margin:0 0 12px;padding-left:22px;font-size:17px}
 .body li{margin-bottom:6px}
+.body pre.code{margin:2px 0 14px}
 .body code,.ex code{background:#ffffff1f;padding:1px 6px;border-radius:6px;font-size:.92em}
 .body strong{color:#fff;font-weight:700}
 pre.code{margin:0;padding:14px;border-radius:14px;background:#00000059;color:#e8ecff;font-size:14px;line-height:1.45;overflow-x:auto;white-space:pre}
@@ -88,6 +89,7 @@ pre.code{margin:0;padding:14px;border-radius:14px;background:#00000059;color:#e8
 .readout b{display:block;font:800 24px "Red Hat Display",sans-serif}
 .readout span{font-size:12px;color:#c9d3f2}
 .nibs{display:grid;grid-template-columns:1fr 1fr;gap:14px}.nib{display:grid;gap:6px}.nib .bits{grid-template-columns:repeat(4,minmax(0,1fr))}.hexd{display:block;text-align:center;font:800 34px "Red Hat Display",sans-serif;color:#ffd166;background:#ffffff14;border-radius:12px;padding:2px 0}.readout.r2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.fchips{display:flex;flex-wrap:wrap;gap:6px}.fchips button{border:2px solid #ffffff4d;border-radius:999px;background:transparent;color:#fff;font:700 15px "Red Hat Text",sans-serif;padding:5px 12px}.fchips button[aria-pressed=true]{background:#e0115f;border-color:#e0115f}.fbits{display:grid;grid-template-columns:auto auto 1fr;gap:6px}.fg{background:#ffffff14;border-radius:10px;padding:6px 6px 4px;text-align:center}.fg b{display:block;font:700 14px ui-monospace,Menlo,monospace;letter-spacing:.5px;word-break:break-all}.fg span{font-size:11px;color:#c9d3f2}.fs b{color:#ffd166}.fe b{color:#7fd1ff}.ff b{color:#9be59b}.readout b.sm{font-size:15px;word-break:break-all}
 .scales{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:end;text-align:center;font-size:13px;color:#c9d3f2}
 .grid{display:grid;aspect-ratio:1;border-radius:6px;overflow:hidden;gap:1px;background:#ffffff33;margin-bottom:6px}
 .grid i{background:#ffffff}
@@ -199,7 +201,8 @@ const $ = s => document.querySelector(s);
 const feed = $('#feed');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const inline = s => esc(s).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/`([^`]+)`/g,'<code>$1</code>');
-const md = s => String(s||'').split(/\n\n+/).map(b => /^- /.test(b) ? '<ul>'+b.split('\n').map(l=>'<li>'+inline(l.replace(/^- /,''))+'</li>').join('')+'</ul>' : '<p>'+inline(b).replace(/\n/g,'<br>')+'</p>').join('');
+const md = s => String(s||'').split(/```\n?([\s\S]*?)\n?```/).map((p,i)=>i%2?`<pre class="code">${esc(p)}</pre>`:mdp(p)).join('');
+const mdp = s => String(s||'').trim().split(/\n\n+/).filter(Boolean).map(b => /^- /.test(b) ? '<ul>'+b.split('\n').map(l=>'<li>'+inline(l.replace(/^- /,''))+'</li>').join('')+'</ul>' : '<p>'+inline(b).replace(/\n/g,'<br>')+'</p>').join('');
 const TYPE = {hook:'Start here',concept:'Concept',hood:'Under the hood',gap:'Not in your courses',bridge:'Connect it',quiz:'Quick check',ex:'Exercise',review:'Review'};
 
 let batches = [], cards = [], units = {}, state = blank(), db = null, docRef = null, dbReady = false, saving = false, again = false, reviewSeq = 0, randKey = 0;
@@ -263,6 +266,8 @@ function head(c){
 function vizHTML(c){
   if(c.viz==='byte') return `<div class="viz" data-viz="byte"><div class="bits">${[128,64,32,16,8,4,2,1].map(v=>`<button type="button" data-v="${v}" aria-pressed="${(c.vizStart||0)&v?'true':'false'}" aria-label="bit worth ${v}">${(c.vizStart||0)&v?1:0}<small>${v}</small></button>`).join('')}</div><div class="readout"><div><b data-o="dec"></b><span>decimal</span></div><div><b data-o="hex"></b><span>hex</span></div><div><b data-o="chr"></b><span>ASCII</span></div></div></div>`;
   if(c.viz==='nibble') return `<div class="viz" data-viz="nibble"><div class="nibs">${[1,0].map(g=>`<div class="nib"><div class="bits">${[8,4,2,1].map(w=>{const v=g?w*16:w, on=(c.vizStart||0)&v; return `<button type="button" data-v="${v}" aria-pressed="${on?'true':'false'}" aria-label="bit worth ${v}">${on?1:0}<small>${w}</small></button>`;}).join('')}</div><b class="hexd" data-g="${g}"></b></div>`).join('')}</div><div class="readout r2"><div><b data-o="dec"></b><span>decimal</span></div><div><b data-o="hex"></b><span>hex</span></div></div></div>`;
+  if(c.viz==='float'){ const vals=c.vizVals||[6.5,0.1,-2,0.75];
+    return `<div class="viz" data-viz="float"><div class="fchips">${vals.map((v,i)=>`<button type="button" data-f="${v}" aria-pressed="${i===0}">${v}</button>`).join('')}</div><div class="fbits"><div class="fg fs"><b data-o="s"></b><span>sign</span></div><div class="fg fe"><b data-o="e"></b><span>exponent</span></div><div class="fg ff"><b data-o="f"></b><span>fraction</span></div></div><div class="readout r2"><div><b class="sm" data-o="sci"></b><span>binary scientific form</span></div><div><b class="sm" data-o="ex"></b><span>exactly stored</span></div></div></div>`; }
   if(c.viz==='scale'){
     const art = n => { let h=''; for(let y=0;y<n;y++) for(let x=0;x<n;x++){ const cx=(x+.5)/n-.5, cy=(y+.5)/n-.5, d=Math.abs(cx)+Math.abs(cy); h += `<i class="${d<.3?'on':d<.42?'mid':''}"></i>`; } return h; };
     return `<div class="viz"><div class="scales">${[[1,4],[2,8],[3,12]].map(([s,n])=>`<div><div class="grid" style="grid-template-columns:repeat(${n},1fr)">${art(n)}</div>@${s}x · ${n}×${n} px</div>`).join('')}</div></div>`;
@@ -339,6 +344,17 @@ function wire(el, c){
       el.querySelectorAll('.hexd').forEach(d=>{ d.textContent = ((d.dataset.g==='1'?v>>4:v&15)).toString(16).toUpperCase(); }); };
     btns.forEach(b=>b.onclick=()=>{ const on = b.getAttribute('aria-pressed')!=='true'; b.setAttribute('aria-pressed',on); b.firstChild.textContent = on?1:0; upd(); });
     upd();
+  }
+  if(c.viz==='float'){
+    const chips=[...el.querySelectorAll('.fchips button')];
+    const show=x=>{ const dv=new DataView(new ArrayBuffer(4)); dv.setFloat32(0,x); const u=dv.getUint32(0); const bits=u.toString(2).padStart(32,'0');
+      const sg=bits[0], ex=bits.slice(1,9), fr=bits.slice(9), e=parseInt(ex,2)-127;
+      el.querySelector('[data-o=s]').textContent=sg; el.querySelector('[data-o=e]').textContent=ex; el.querySelector('[data-o=f]').textContent=fr;
+      const t=fr.replace(/0+$/,''); el.querySelector('[data-o=sci]').innerHTML=(sg==='1'?'−':'')+'1.'+(t||'0')+' × 2<sup>'+e+'</sup>';
+      let m=BigInt('0b1'+fr), p=e-23, out; if(p>=0) out=(m<<BigInt(p)).toString(); else { const d=(m*5n**BigInt(-p)).toString().padStart(-p+1,'0'); const ip=d.slice(0,d.length+p), fp=d.slice(d.length+p).replace(/0+$/,''); out=ip+(fp?'.'+fp:''); }
+      el.querySelector('[data-o=ex]').textContent=(sg==='1'?'−':'')+out; };
+    chips.forEach(b=>b.onclick=()=>{ chips.forEach(o=>o.setAttribute('aria-pressed',o===b)); show(+b.dataset.f); });
+    show(+chips[0].dataset.f);
   }
   if(c.type==='quiz') el.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
     if(state.quiz[c.id]!=null) return; state.quiz[c.id] = +b.dataset.k; save();
