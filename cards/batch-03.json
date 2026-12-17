@@ -6,6 +6,11 @@
    "id": "float",
    "title": "Floating-point numbers",
    "concept": "1.4"
+  },
+  {
+   "id": "mem",
+   "title": "RAM and memory addresses",
+   "concept": "2.1"
   }
  ],
  "cards": [
@@ -277,6 +282,225 @@
     "link": "https://www.udemy.com/course/ios-13-app-development-bootcamp/learn/lecture/11860580"
    },
    "source": "iOS course · Dealing with the Decimal Place"
+  },
+  {
+   "id": "b3-mem-01",
+   "unit": "mem",
+   "type": "hook",
+   "title": "Finding one value among billions",
+   "body": "Open Todoey (the course's to-do list app that saves your items on the phone) and tap the fourth item. Somewhere in the phone's memory, the app has to find exactly that item's text, out of everything every running app has stored.\n\nA Mac with 16 GB of RAM holds about **17 billion bytes**. Your app's values are scattered among them: the list, the text you're typing, the images on screen, the code itself. And the chip finds any one of them in well under a millionth of a second.\n\nIt can't search, as checking even a fraction of 17 billion bytes would take far too long. It goes straight to the right spot. The trick is the same one your postal service uses: **every byte has a number, its address**, and reading or writing anything means naming that address.\n\nThis unit covers:\n\n- where a running program keeps its data, and how fast each place is\n- how addresses work, and why they're written in hex\n- why `array[3]` costs the same as `array[3000000]`\n- a famous bug that came from reading the wrong addresses",
+   "takeaway": "Every byte of RAM has a numbered address; a program reads or writes anything by naming its address."
+  },
+  {
+   "id": "b3-mem-02",
+   "unit": "mem",
+   "type": "concept",
+   "title": "Fast and small, or big and slow",
+   "body": "A running program can keep data in several places. They trade speed for size:\n\n```\nplace      size        one read\nregisters  ~30 values  under 1 ns\ncache      4–32 MB     ~1–10 ns\nRAM        8–128 GB    ~100 ns\nSSD        0.25–4 TB   ~50,000 ns\n```\n\n(ns is a nanosecond, a billionth of a second. The numbers are rough; what matters is how far apart they are.)\n\nTo feel the gaps, stretch time so a register read takes **1 second**. Then a RAM read takes about **5 minutes**, and an SSD read about **2 days**.\n\nSo the chip works like this:\n\n- **Registers** are tiny slots inside the CPU that hold the values it's computing with right now.\n- **Cache** is a small, fast copy of the parts of RAM used most recently. It's covered in 2.8.\n- **RAM** is where a running program lives, its code and its data. Fast enough to work in, big enough to hold it all.\n- **SSD** is where files live. Too slow to compute on directly, but it keeps everything when the power goes off. RAM doesn't: unsaved work is lost in a crash or a power cut.\n\nWhen you open an app, its code and data are copied from the SSD into RAM. That's why opening is slow the first time and working inside the app is fast. This unit is about RAM.",
+   "takeaway": "Registers, cache, RAM and SSD trade speed for size; programs run in RAM, and the SSD keeps files when the power is off.",
+   "recall": {
+    "q": "Why can't a program just work directly on the SSD, or keep everything in registers?",
+    "a": "The SSD is about a thousand times slower than RAM, and there are only a few dozen registers. RAM is the middle ground: big enough for a running program and fast enough to work in."
+   },
+   "important": true,
+   "watch": [
+    {
+     "t": "YouTube · CS50 Shorts: Pointers (memory part from 2:33)",
+     "url": "https://www.youtube.com/watch?v=XISnO2YhnsY&t=153s"
+    }
+   ]
+  },
+  {
+   "id": "b3-mem-03",
+   "unit": "mem",
+   "type": "concept",
+   "title": "RAM is a long row of numbered boxes",
+   "body": "Picture RAM as one long row of boxes. Each box holds **one byte** (8 bits), and each box has a number, its **address**. The first box is 0, the next 1, then 2, and so on up past 17 billion. Moving one box forward always adds exactly 1 to the address.\n\nIt's like house numbers on a very long street. To deliver a package you don't search every house; you go to number 4,082. To read or write a value, the chip sends an address and gets back the byte that's there.\n\nWhen you create a variable, the system sets aside some boxes for it:\n\n```\naddress: 0  1  2  3  4  5  6  7  8\n         .  .  .  .  H  .  .  .  65\nchar c = 'H';   // 1 box, at 4\nint  s = 65;    // 4 boxes, 8 to 11\n```\n\nA `char` needs 1 box; an `int` usually needs 4. The int doesn't start right after the H at 5: systems like to line values up on multiples of their size (4 for an int), because the chip reads aligned values faster.\n\nTwo things worth knowing from the start:\n\n- The boxes hold only bits. `H` is really `01001000` and 65 is `01000001`; the letters and numbers are how we choose to read them.\n- **The bytes don't know their type.** The same four boxes could be read as one number, two smaller numbers or four letters. The code that reads them decides. It's the same lesson as character encodings in Node Buffers: you must say how to interpret the bytes.",
+   "takeaway": "RAM is a row of one-byte boxes, each with an address that goes up by 1; a variable takes as many boxes as its type needs.",
+   "recall": {
+    "q": "How much does the address go up when you move from one byte to the next?",
+    "a": "Exactly 1: each byte has its own address, numbered in order."
+   },
+   "watch": [
+    {
+     "t": "Node · Learning C - Static Types & Our Memory",
+     "url": "https://www.udemy.com/course/understanding-nodejs-core-concepts/learn/lecture/42335688"
+    },
+    {
+     "t": "YouTube · CS50 Shorts: Pointers (memory part from 2:33)",
+     "url": "https://www.youtube.com/watch?v=XISnO2YhnsY&t=153s"
+    }
+   ]
+  },
+  {
+   "id": "b3-mem-04",
+   "unit": "mem",
+   "type": "concept",
+   "title": "Why addresses are written in hex",
+   "body": "Print an address in C and you'll see something like this:\n\n```\n0x7ffcbd7fd3f0\n```\n\nThat's hex, from batch 2. `0x` means “hex follows”. Addresses are written this way because each hex digit is exactly 4 bits, so the digits line up with the bits underneath. In decimal the same address would be 140,723,487,757,296, which is longer and tells you nothing about its bits.\n\nOn modern Macs and iPhones an address is **64 bits**, so a pointer takes 8 bytes. (The Node lecture says addresses are “usually 32 bit”: that was true of older machines, which is why they topped out at 4 GB of RAM. 2³² bytes is 4 GB.)\n\nHere are four neighbouring 8-byte values from a real run. Read the last digits:\n\n```\n0x7ffcbd7fd3f0\n0x7ffcbd7fd3f8   +8\n0x7ffcbd7fd400   +8 (carry!)\n0x7ffcbd7fd408   +8\n```\n\n`3f8 + 8` is `400`, just as 398 + 8 = 406 in decimal would carry. Once you read hex, addresses stop looking like noise.",
+   "takeaway": "Addresses are printed in hex because each hex digit is exactly 4 bits; Macs use 64-bit addresses.",
+   "recall": {
+    "q": "Why are memory addresses written in hexadecimal?",
+    "a": "Each hex digit is exactly 4 bits, so a 64-bit address is a tidy 16 digits and you can read its bits off digit by digit; decimal digits don't line up with bits."
+   },
+   "watch": [
+    {
+     "t": "YouTube · CS50 Shorts: Pointers (memory part from 2:33)",
+     "url": "https://www.youtube.com/watch?v=XISnO2YhnsY&t=153s"
+    }
+   ]
+  },
+  {
+   "id": "b3-mem-05",
+   "unit": "mem",
+   "type": "concept",
+   "title": "Big values: first address, size, byte order",
+   "body": "Most values need more than one box. An `int` takes 4, a Swift `Int` or a Double takes 8. How does the program keep track?\n\nIt doesn't store all the addresses. It stores **only the first one**, plus the type, which says how many boxes follow. The rest are found by adding 1, 2, 3… This is what the Node lecture shows: `&n` gives one address, the first box.\n\nC has `sizeof` to ask how many boxes a type takes (Swift's version is `MemoryLayout<Int>.size`, from batch 1):\n\n```\nsizeof(char)       // 1\nsizeof(int)        // 4\nsizeof(long long)  // 8\nsizeof(int *)      // 8, an address\n```\n\nOne more detail: **in what order** do those bytes go? 1000 is `0x000003E8` in hex, four bytes: `00 00 03 E8`. You might expect them stored in that order. Apple's chips (and Intel's) store them **lowest byte first**, called **little-endian**:\n\n```\naddress   x     x+1   x+2   x+3\nbyte      E8    03    00    00\n```\n\nNode shows the same thing, because a Buffer is a small run of bytes:\n\n```\nconst b = Buffer.alloc(4);\nb.writeInt32LE(1000);\n// <Buffer e8 03 00 00>\nb.readInt32BE(0)\n// -402456576: wrong order!\n```\n\nReading with the wrong byte order gives a completely different number. Files and network messages say which order they use, which is why Node has both `LE` and `BE` methods.",
+   "takeaway": "A value is found by its first address plus its size; Apple chips store multi-byte numbers lowest byte first (little-endian).",
+   "recall": {
+    "q": "How is the 32-bit number 1000 laid out in memory on a Mac or iPhone?",
+    "a": "E8 03 00 00: little-endian, lowest byte at the lowest address. 1000 is 0x000003E8."
+   },
+   "important": true,
+   "watch": [
+    {
+     "t": "Node · Learning C - Static Types & Our Memory",
+     "url": "https://www.udemy.com/course/understanding-nodejs-core-concepts/learn/lecture/42335688"
+    },
+    {
+     "t": "Node · Buffers in Action",
+     "url": "https://www.udemy.com/course/understanding-nodejs-core-concepts/learn/lecture/40181222"
+    }
+   ]
+  },
+  {
+   "id": "b3-mem-06",
+   "unit": "mem",
+   "type": "quiz",
+   "title": "Where is element 3?",
+   "body": "An array of 64-bit integers (8 bytes each) starts at address `0x1000`. At which address does element 3 start? (Elements are counted from 0.)",
+   "options": [
+    "0x1003",
+    "0x1018",
+    "0x1024",
+    "0x1030"
+   ],
+   "answer": 1,
+   "explain": "Element 3 is 3 × 8 = 24 bytes past the start. 24 in hex is `0x18`, so it starts at `0x1000 + 0x18 = 0x1018`. `0x1003` forgets that each element is 8 bytes. `0x1024` adds 24 as if it were hex. `0x1030` is 48 bytes on, which is where element 6 starts."
+  },
+  {
+   "id": "b3-mem-07",
+   "unit": "mem",
+   "type": "concept",
+   "title": "Why array[i] is O(1)",
+   "body": "An array is just values laid end to end in memory, with no gaps. So the program never searches for an element. It **calculates** where it is:\n\n```\naddress of a[i] = start + i × size\n\na[0]  0x1000 + 0 × 8 = 0x1000\na[3]  0x1000 + 3 × 8 = 0x1018\na[1000000]\n      0x1000 + 8,000,000\n```\n\nOne multiply and one add, whatever `i` is. And RAM can read any address in about the same time (that's the “random access” in its name). So reading `a[3]` costs the same as reading `a[1000000]`. That's why array indexing is **O(1)**, which batch 2's Big O unit took for granted.\n\nIt also explains three things you've seen:\n\n- **Arrays count from 0.** Index 0 means “0 elements past the start”: the first element sits right at the start address.\n- **Inserting at the front is O(n).** To keep everything end to end, every later element has to move one place along.\n- **Fixed size per element.** The formula only works if every element takes the same number of bytes. An array of mixed objects stores each object's *address* (always 8 bytes), and the objects live elsewhere.",
+   "takeaway": "An array element's address is start + i × size, one multiply and one add, so indexing is O(1) whatever i is.",
+   "recall": {
+    "q": "Why does reading array[1000000] take the same time as array[3]?",
+    "a": "The address is calculated as start + i × size, one multiply and one add, and RAM reads any address in about the same time. No searching, so it's O(1)."
+   }
+  },
+  {
+   "id": "b3-mem-08",
+   "unit": "mem",
+   "type": "concept",
+   "title": "When it goes wrong: Heartbleed",
+   "body": "In April 2014 a bug was announced in **OpenSSL**, the code that a large share of the web's servers used for HTTPS, the padlock in your browser. It was named **Heartbleed**.\n\nHTTPS connections can send a small “heartbeat” message to check the other side is still there: “here are some bytes, send them back”. The message says how long it is. Here's the flaw:\n\n```\nyou send:   \"hat\", length 3\nserver:     copies 3 bytes back\n            → \"hat\"\n\nattacker:   \"hat\", length 64000\nserver:     copies 64,000 bytes back\n            → \"hat\" + whatever sat\n              next to it in memory\n```\n\nThe server trusted the length it was given and copied that many bytes, starting at the message's address. The message was only 3 bytes; the next 63,997 were whatever happened to sit at the following addresses. That could be passwords, session cookies, other users' messages, even the server's secret keys. An attacker could just ask again and again.\n\nA fix (OpenSSL 1.0.1g) came out on **7 April 2014**, and sites around the world updated and replaced their keys.\n\nThe whole bug was reading past the right addresses. Memory is one long row of boxes, and nothing stops C code from reading the box after the one it should stop at. Swift and JavaScript check array bounds for you; C trusts the programmer.",
+   "takeaway": "Heartbleed: OpenSSL trusted a length it was sent and copied bytes past the message, leaking whatever sat at the next addresses.",
+   "recall": {
+    "q": "What did Heartbleed actually do wrong?",
+    "a": "It trusted the length the attacker claimed and copied that many bytes starting at the message's address, so it read past the message into neighbouring memory and sent it back."
+   }
+  },
+  {
+   "id": "b3-mem-09",
+   "unit": "mem",
+   "type": "hood",
+   "title": "Random access, and why RAM forgets",
+   "body": "**Random access** means the chip can jump to any address and read it in about the same time, whether it's the first byte or the ten-billionth, and in any order. Compare a music cassette or a video tape: to reach the end you have to wind through everything before it.\n\nOn a read, the CPU puts the address on a set of wires to the memory chips, and the bytes at that address come back. Nothing is searched; the address *selects* the boxes directly. Each extra address bit doubles how many boxes can be selected: 32 bits reach 4 GB, 64 bits reach far more memory than any computer has.\n\n(In practice, nearby addresses are faster: the chip fetches a whole block at once into its cache, so reading `a[1]` right after `a[0]` is almost free. That's 2.8.)\n\n**RAM only holds its bits while it has power.** Switch off, and every byte is gone. That's why:\n\n```\nin RAM (lost at power off)\n  running apps, open tabs,\n  unsaved edits\n\non the SSD (kept)\n  files, installed apps,\n  saved data\n```\n\nSo Todoey has to save your items to the phone's storage. Kept only in RAM, they'd vanish every time the app closed.",
+   "takeaway": "Random access: any address is read in about the same time by selecting it directly. RAM loses everything without power; the SSD keeps it.",
+   "recall": {
+    "q": "What does “random access” mean in RAM?",
+    "a": "Any address can be read directly in about the same time, in any order, without going through the bytes before it."
+   }
+  },
+  {
+   "id": "b3-mem-10",
+   "unit": "mem",
+   "type": "concept",
+   "title": "Pointers: a value that holds an address",
+   "body": "An address is just a number, so it can be stored in a variable like any other number. A variable that holds an address is called a **pointer**. As the CS50 video puts it, a pointer is nothing more than an address.\n\nC gives you two symbols:\n\n- `&x` means “the address of x”.\n- `*p` means “go to the address in p”, to read or write what's there (called **dereferencing**).\n\n```\nint k = 5;\nint *pk = &k;   // k's address\n*pk = 6;        // go there, write 6\nprintf(\"%d\", k);  // 6\nprintf(\"%p\", pk); // 0x7ffc…\n```\n\nWhy bother? Passing an address is **cheap**. Instead of copying a 1 MB image into a function, you pass its 8-byte address and the function works on the original. The Node lecture makes this point: it's a big reason C is fast.\n\nYou already use this every day. When you pass a JavaScript object to a function, or a Swift class instance, what's really passed is its address. That's why a function can change an object you gave it (more in 2.3, value vs reference types).\n\nPointers are also dangerous:\n\n- A pointer set to **null** (address 0) points at nothing. Following it crashes the program with a *segmentation fault*.\n- A wrong address reads or writes someone else's boxes. That's Heartbleed.\n\nSo Swift and JavaScript **hide** pointers. You get references, but you can't print the address, add 8 to it, or point it somewhere random. Swift still has `UnsafePointer` for rare low-level work, and the name is the warning. When Xcode stops with **EXC_BAD_ACCESS**, the app touched an address it had no right to.",
+   "takeaway": "A pointer is a variable holding an address; & takes an address, * follows it. Swift and JavaScript use addresses behind the scenes but never let you do maths on them.",
+   "recall": {
+    "q": "In C, what do &x and *p mean?",
+    "a": "&x is the address of x. *p means go to the address stored in p and read or write the value there (dereferencing)."
+   },
+   "important": true,
+   "watch": [
+    {
+     "t": "Node · Learning C - Static Types & Our Memory",
+     "url": "https://www.udemy.com/course/understanding-nodejs-core-concepts/learn/lecture/42335688"
+    },
+    {
+     "t": "YouTube · CS50 Shorts: Pointers (memory part from 2:33)",
+     "url": "https://www.youtube.com/watch?v=XISnO2YhnsY&t=153s"
+    }
+   ]
+  },
+  {
+   "id": "b3-mem-11",
+   "unit": "mem",
+   "type": "quiz",
+   "title": "Which box holds the last byte?",
+   "body": "A C `int` (4 bytes) named `x` lives at address `0x7ff0`. Which address holds its **last** byte?",
+   "options": [
+    "0x7ff4",
+    "0x7ff3",
+    "0x7ff0",
+    "0x8000"
+   ],
+   "answer": 1,
+   "explain": "The program stores only the first address. The 4 bytes are at `0x7ff0`, `0x7ff1`, `0x7ff2` and `0x7ff3`. `0x7ff4` is the first box after `x`, the kind of box Heartbleed read by mistake."
+  },
+  {
+   "id": "b3-mem-12",
+   "unit": "mem",
+   "type": "bridge",
+   "title": "Connect it: where you've met memory",
+   "body": "You've already bumped into memory addresses:\n\n- **`MemoryLayout<Int>.size` is 8** (batch 1): 8 boxes per Int.\n- **Node Buffers** are runs of bytes you index by position, a small slice of memory you can see.\n- **Hex**, from batch 2, is how every address is printed.\n- **EXC_BAD_ACCESS** in Xcode is the chip refusing an address.\n\nOne correction to the picture so far: the address you print isn't a real spot on the RAM chip. Each program gets its own pretend set of addresses that the operating system maps onto real memory, and they're moved around on every run for safety. Run the same C program twice and the addresses change. That's **virtual memory**, in 4.9.\n\nWhere this leads:\n\n- **2.2 Stack vs heap:** how a program splits its memory, and who cleans up.\n- **2.3 Value vs reference types:** what's copied, and what's shared by address.\n- **2.8 CPU caches:** why neighbouring addresses are faster.\n- **3.1 Compiled vs interpreted code:** machine code is all “load from this address, store to that one”.",
+   "takeaway": "Addresses explain MemoryLayout sizes, Buffers, hex printouts and EXC_BAD_ACCESS; printed addresses are virtual and change every run."
+  },
+  {
+   "id": "b3-ex-n103",
+   "unit": "mem",
+   "type": "ex",
+   "title": "Where does it live?",
+   "ex": {
+    "key": "NODE-103",
+    "format": "ticket",
+    "where": "Terminal · C (clang, built into your Mac)",
+    "time": "25 min",
+    "context": "The Node course's “Learning C - Static Types & Our Memory” lesson prints addresses with `%p`. Purpose: see real addresses from your own program, check that each value takes as many bytes as its type, and watch the addresses move between runs.",
+    "task": "Write `where.c` with an `int`, a `char`, a `double` and an array of 4 `long long`. Print each variable's address with `%p` (pass `(void *)&x`) and its size with `sizeof` (print it with `%zu`). Print the address of every array element in a loop. Build and run it with `clang where.c -o where && ./where`, then run `./where` a second time.",
+    "accept": [
+     "The program builds with no warnings",
+     "The array elements are exactly 8 apart (check the last hex digits)",
+     "You wrote down each type's size: char 1, int 4, double 8, long long 8",
+     "You compared the two runs and noted which parts of the addresses changed",
+     "You found the byte order: print the 4 bytes of an int holding 1000 and got E8 03 00 00"
+    ],
+    "think": [
+     "Why do the addresses change between runs, and why might that make attacks harder?",
+     "If the int and the char were declared next to each other, are their addresses next to each other? Why not?"
+    ],
+    "hints": [
+     "`unsigned char *b = (unsigned char *)&n;` lets you read n's bytes one by one as b[0] to b[3].",
+     "Print each byte with `%02X`."
+    ],
+    "stretch": "In Node, write 1000 into a 4-byte Buffer with `writeInt32LE`, then read it back with `readInt32LE` and `readInt32BE` at offset 0. Explain the second number.",
+    "link": "https://www.udemy.com/course/understanding-nodejs-core-concepts/learn/lecture/42335688"
+   },
+   "source": "Node.js course · Learning C - Static Types & Our Memory"
   }
  ]
 }
