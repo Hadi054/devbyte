@@ -11,6 +11,11 @@
    "id": "mem",
    "title": "RAM and memory addresses",
    "concept": "2.1"
+  },
+  {
+   "id": "stack",
+   "title": "Stack vs heap",
+   "concept": "2.2"
   }
  ],
  "cards": [
@@ -501,6 +506,240 @@
     "link": "https://www.udemy.com/course/understanding-nodejs-core-concepts/learn/lecture/42335688"
    },
    "source": "Node.js course · Learning C - Static Types & Our Memory"
+  },
+  {
+   "id": "b3-stk-01",
+   "unit": "stack",
+   "type": "hook",
+   "title": "Two kinds of lifetime",
+   "body": "Think about the values in BMI Calculator. When you tap Calculate, a function takes the height and weight, works out the BMI, and returns it. The function's own working values are needed for a few microseconds, then never again.\n\nNow think about Todoey's list, or a photo the app has downloaded. Those must stay alive after the function that created them has finished, maybe for hours. And they can grow: add an item, the list gets longer.\n\nEvery program needs both:\n\n- **short-lived** values that should vanish the moment their function returns\n- **long-lived** values that outlive any one function, and whose size isn't known in advance\n\nDoing both well in one area of memory doesn't work. So programs split their memory into two areas with different rules: the **stack** and the **heap**. This unit shows how each works, who cleans up, and what breaks when it goes wrong.",
+   "takeaway": "Programs keep short-lived values on the stack and long-lived, growable values on the heap."
+  },
+  {
+   "id": "b3-stk-02",
+   "unit": "stack",
+   "type": "concept",
+   "title": "The call stack: one frame per call",
+   "body": "When a function is called, it gets a block of memory for its parameters and local variables, plus a note of where to go back to when it's done. That block is a **stack frame**.\n\nFrames pile up like a stack of plates. Say `main` calls `move`, and `move` calls `direction`:\n\n```\n        ┌─────────────┐\ntop →   │ direction   │  running\n        ├─────────────┤\n        │ move        │  paused\n        ├─────────────┤\n        │ main        │  paused\n        └─────────────┘\n```\n\nOnly the frame on top is running. The others are paused, each waiting at the exact line where it made its call.\n\n- **Call** a function: a new frame is **pushed** on top.\n- **Return**: the top frame is **popped**, its local variables are gone, and the frame below carries on where it left off.\n\nLast in, first out. That strict order is what makes cleanup automatic: when a function returns, everything it made is exactly the top frame, so throwing away the top frame cleans it all up.\n\nThis is also why recursion works. A function that calls itself just gets another frame on top, with its own copy of the parameters.",
+   "takeaway": "Each call pushes a frame (parameters, locals, return point) on the stack; returning pops it and the caller resumes.",
+   "recall": {
+    "q": "What's in a stack frame, and what happens to it when the function returns?",
+    "a": "The function's parameters, local variables and where to return to. On return the frame is popped (thrown away) and the caller's frame becomes active again."
+   },
+   "important": true,
+   "watch": [
+    {
+     "t": "YouTube · CS50 Shorts: Call Stacks",
+     "url": "https://www.youtube.com/watch?v=aCPkszeKRa4"
+    }
+   ]
+  },
+  {
+   "id": "b3-stk-03",
+   "unit": "stack",
+   "type": "concept",
+   "title": "Tracing a call",
+   "body": "Here's a small C program. Follow the stack as it runs:\n\n```\nint bmi(int kg, int cm) {\n  int b = kg * 10000 / (cm * cm);\n  return b;\n}\nint main(void) {\n  int r = bmi(63, 180);\n  printf(\"%d\", r);   // 19\n}\n```\n\n1. `main` starts: its frame holds `r` (no value yet).\n2. `main` calls `bmi(63, 180)`: a new frame is pushed with `kg = 63`, `cm = 180` and room for `b`.\n3. `bmi` computes `b = 19` and returns it.\n4. `bmi`'s frame is popped. `kg`, `cm` and `b` no longer exist. The 19 is copied into `r`.\n5. `main` carries on and prints 19.\n\n```\nstep 2         step 4\n┌──────────┐\n│ bmi      │\n│ kg=63    │\n│ cm=180   │\n├──────────┤   ┌──────────┐\n│ main r=? │   │ main r=19│\n└──────────┘   └──────────┘\n```\n\nPushing and popping is extremely fast. The chip keeps the address of the top of the stack in one register, the **stack pointer**. Making a frame just moves that pointer by the frame's size, and returning moves it back. Nothing is searched and nothing is wiped.",
+   "takeaway": "Calling bmi pushes a frame holding kg, cm and b; returning hands back the result and pops the frame.",
+   "recall": {
+    "q": "After bmi(63, 180) returns, where are kg, cm and b?",
+    "a": "Gone: they lived in bmi's stack frame, which was popped when it returned. Only the returned value 19 survives, copied into r in main's frame."
+   },
+   "watch": [
+    {
+     "t": "YouTube · CS50 Shorts: Call Stacks",
+     "url": "https://www.youtube.com/watch?v=aCPkszeKRa4"
+    }
+   ]
+  },
+  {
+   "id": "b3-stk-04",
+   "unit": "stack",
+   "type": "quiz",
+   "title": "What happens to the frame?",
+   "body": "A function creates a local variable `total`, finishes its work and returns. What happens to `total`?",
+   "options": [
+    "It stays in memory until the program ends",
+    "Its frame is popped, so total is gone",
+    "The garbage collector frees it later",
+    "It moves to the heap"
+   ],
+   "answer": 1,
+   "explain": "Local variables live in the function's stack frame, and returning pops that frame. No collector is needed: the stack pointer just moves back. If the function returned `total`, only a copy of its value is handed to the caller."
+  },
+  {
+   "id": "b3-stk-05",
+   "unit": "stack",
+   "type": "concept",
+   "title": "Stack overflow",
+   "body": "The stack is **small and fixed**. On a Mac the main thread gets 8 MB; some systems give much less. Plenty for normal calls, but every call that hasn't returned yet still holds its frame.\n\nA recursive function with no stopping point keeps pushing frames until the stack runs out. That's a **stack overflow**, and it's where the Stack Overflow website gets its name. Node gives up with an error:\n\n```\nfunction sum(n) {\n  return n === 0 ? 0\n    : n + sum(n - 1);\n}\nsum(5);        // 15\nsum(1000000);\n// RangeError: Maximum call\n// stack size exceeded\n```\n\nEven this `sum`, which does stop, fails for big n. In a test on Node 22 it managed about 9,600 calls before throwing. The exact number depends on the machine and the Node version.\n\nCompare a loop:\n\n```\nlet s = 0;\nfor (let i = 1; i <= 1000000; i++)\n  s += i;\n// 500000500000, no problem\n```\n\nThe loop runs in one frame and reuses it. That's why an **infinite loop hangs** (it keeps running in the same frame forever) but **infinite recursion crashes** (it runs out of frames). In Swift, runaway recursion stops the app with `EXC_BAD_ACCESS`: the next frame would land on an address past the end of the stack.\n\nDeep recursion is usually rewritten as a loop. You'll practise that in PROB-108.",
+   "takeaway": "The stack is small (8 MB on a Mac); too many unfinished calls overflow it, and Node throws RangeError after roughly 10,000 deep calls.",
+   "recall": {
+    "q": "Why does very deep recursion crash, while a loop doing the same work doesn't?",
+    "a": "Each recursive call adds a stack frame that stays until it returns, so a million calls need a million frames and overflow the small stack. A loop reuses one frame."
+   },
+   "watch": [
+    {
+     "t": "Node · Learning C - Memory Allocation",
+     "url": "https://www.udemy.com/course/understanding-nodejs-core-concepts/learn/lecture/42335698"
+    }
+   ]
+  },
+  {
+   "id": "b3-stk-06",
+   "unit": "stack",
+   "type": "concept",
+   "title": "When it goes wrong: a court case about a stack",
+   "body": "In 2013 a jury in Oklahoma heard **Bookout v. Toyota**, a case about a 2005 Camry that accelerated unexpectedly and crashed in 2007. The driver was injured and her passenger died.\n\nThe car's engine was controlled by embedded software. An expert witness, **Michael Barr**, had spent many months reviewing Toyota's source code with his team, and testified about what he found, including:\n\n- the engine software's stack could **overflow**, and when it did, it would write over other memory the system depended on\n- that memory corruption **could** stop parts of the software that controlled the throttle, which was one possible path to unintended acceleration\n\nIn October 2013 the jury found Toyota liable, awarded $3 million and found it had acted with “reckless disregard”. Toyota settled, for an undisclosed amount, before the jury could decide punitive damages.\n\nBe careful with what this does and doesn't show. The testimony was that the software **could** fail this way; nobody proved this is what happened in that car.\n\nThe lesson for programmers holds either way: the stack has a hard size limit, and on small devices nothing may stop an overflow from silently trampling the memory next to it. Phones and Macs are better protected: they crash the app instead, which is why `EXC_BAD_ACCESS` is a good thing.",
+   "takeaway": "In Bookout v. Toyota (2013) an expert testified that the Camry's engine software could overflow its stack and corrupt memory, one possible path to unintended acceleration.",
+   "recall": {
+    "q": "What did the expert in Bookout v. Toyota say a stack overflow could do in the engine software?",
+    "a": "Overwrite other memory the system relied on, which could stop throttle-control tasks: one possible path to unintended acceleration."
+   }
+  },
+  {
+   "id": "b3-stk-07",
+   "unit": "stack",
+   "type": "concept",
+   "title": "The heap: ask, get an address, keep it",
+   "body": "Some data can't live on the stack:\n\n- it must **outlive** the function that created it (a downloaded image, the to-do list)\n- its **size isn't known** until the program runs (the user picks how many items)\n- it's **big**, too big for an 8 MB stack\n\nFor these there's the **heap**: a large pool of memory, as big as your RAM allows. You ask for a number of bytes, and you get back the **address** of a block that's yours until you give it back. In C, the asking is done with `malloc` (from `stdlib.h`), as the Node lecture shows:\n\n```\nint *scores =\n  malloc(100 * sizeof(int));\nif (scores == NULL) {\n  // no memory: stop here\n}\nscores[0] = 42;   // use it\nfree(scores);     // give it back\n```\n\n`malloc(400)` finds 400 free bytes on the heap and returns the address of the first one. The variable `scores` itself is small: it's an 8-byte address, kept on the stack. The 400 bytes it points to live on the heap.\n\nTwo habits from the CS50 video:\n\n- **Check for NULL.** If there isn't enough memory, `malloc` returns NULL instead of an address, and using NULL crashes.\n- **Heap is slower than stack.** `malloc` has to search its records for a free block big enough, while the stack just moves one pointer.\n\nYou've used the heap far more than you think. The lecture points out that V8 uses `malloc` behind the scenes for every JavaScript object, and Node uses it for every Buffer.",
+   "takeaway": "The heap hands out blocks of any size at run time; malloc returns the block's address, and the block stays until it's freed.",
+   "recall": {
+    "q": "What does malloc give you, and how long does it last?",
+    "a": "The address of a block of heap memory of the size you asked for. It stays yours, across function calls, until you free it."
+   },
+   "important": true,
+   "watch": [
+    {
+     "t": "Node · Learning C - Memory Allocation",
+     "url": "https://www.udemy.com/course/understanding-nodejs-core-concepts/learn/lecture/42335698"
+    },
+    {
+     "t": "YouTube · CS50 Shorts: Dynamic Memory Allocation (rules from 6:30)",
+     "url": "https://www.youtube.com/watch?v=xa4ugmMDhiE&t=390s"
+    }
+   ]
+  },
+  {
+   "id": "b3-stk-08",
+   "unit": "stack",
+   "type": "concept",
+   "title": "Who cleans up the heap?",
+   "body": "The stack cleans itself up: return, and the frame is gone. Heap blocks have no such order. They're created and released in any order, at any time. So **someone has to decide when each block is no longer needed**. Languages answer this three different ways:\n\n```\nC           you call free()\nSwift       counts references (ARC)\nJavaScript  garbage collector\n```\n\n- **C:** you do it. Every `malloc` needs exactly one matching `free`. The CS50 rules: free everything you malloc, free only what you malloc, and never free the same block twice.\n- **Swift:** each class instance keeps a count of how many references point at it. When the count drops to zero, Swift frees it straight away. That's **ARC**, Automatic Reference Counting, covered in 2.5.\n- **JavaScript:** a **garbage collector** runs from time to time, finds objects nothing in your program can reach any more, and frees them. You never call `free`. More in 2.6.\n\nThe trade-off: C is fastest and gives full control, but every mistake is yours. Swift and JavaScript prevent most mistakes, but you pay a little speed and lose some control over *when* memory is freed.",
+   "takeaway": "C frees by hand with free(); Swift frees a class instance when nothing refers to it (ARC); JavaScript's garbage collector frees objects nothing can reach.",
+   "recall": {
+    "q": "How do C, Swift and JavaScript each free heap memory?",
+    "a": "C: the programmer calls free(). Swift: ARC counts references and frees an instance when the count hits zero. JavaScript: a garbage collector finds objects nothing can reach and frees them."
+   },
+   "watch": [
+    {
+     "t": "YouTube · CS50 Shorts: Dynamic Memory Allocation (rules from 6:30)",
+     "url": "https://www.youtube.com/watch?v=xa4ugmMDhiE&t=390s"
+    }
+   ]
+  },
+  {
+   "id": "b3-stk-09",
+   "unit": "stack",
+   "type": "concept",
+   "title": "Leaks and use-after-free",
+   "body": "Getting heap cleanup wrong causes two classic bugs.\n\n**A memory leak:** you forget to free. The block stays reserved, but nothing uses it.\n\n```\nfor (int i = 0; i < 1000; i++) {\n  int *s = malloc(400);\n  // ... use s ...\n  // forgot free(s)!\n}\n// 400,000 bytes lost\n```\n\nOne lost block is harmless. But code that leaks every time it runs keeps growing: an app that leaks on every screen you open uses more and more RAM until it's killed. JavaScript and Swift can leak too, by keeping a reference to something you no longer need (in a global list, say), so the collector or ARC never frees it.\n\n**Use-after-free:** you free a block, then keep using its address.\n\n```\nfree(s);\ns[0] = 7;   // s is freed!\n```\n\nAfter `free`, the heap may hand those same bytes to someone else. Writing there corrupts their data; reading gives you theirs. It might crash, or it might quietly work until one day it doesn't. Use-after-free bugs are among the most common security holes in browsers. A **double free** (freeing the same block twice) confuses the heap's records in a similar way.\n\nThese are exactly the bugs ARC and garbage collectors were invented to prevent.",
+   "takeaway": "A leak is memory never freed, so usage keeps growing; use-after-free is reading or writing a block after freeing it, which crashes or gets exploited.",
+   "recall": {
+    "q": "What's the difference between a memory leak and a use-after-free?",
+    "a": "A leak never frees memory, so usage keeps growing. Use-after-free frees memory and then keeps using it, reading or writing blocks that may now belong to something else."
+   },
+   "watch": [
+    {
+     "t": "YouTube · CS50 Shorts: Dynamic Memory Allocation (rules from 6:30)",
+     "url": "https://www.youtube.com/watch?v=xa4ugmMDhiE&t=390s"
+    }
+   ]
+  },
+  {
+   "id": "b3-stk-10",
+   "unit": "stack",
+   "type": "concept",
+   "title": "A stack value that holds a heap address",
+   "body": "Usually the two areas work together: a small variable on the stack holds the **address** of data on the heap. That explains a JavaScript puzzle from the Node lecture:\n\n```\nfunction modify(o, n) {\n  o.name = \"Dylan\";\n  n = 1000;\n}\nconst obj = { name: \"Joe\" };\nlet num = 700;\nmodify(obj, num);\n// obj → { name: 'Dylan' }\n// num → 700\n```\n\nWhy did the object change but not the number?\n\n- `num` holds the number 700 itself. Calling `modify` copies 700 into `n`, in the new frame. Setting `n = 1000` changes only that copy, which is popped when the function returns.\n- `obj` holds an **address** on the heap, where the object really lives. Calling `modify` copies the address into `o`. Both now point at the same object, so `o.name = \"Dylan\"` changes the one object everybody sees.\n\nIn C you can pass any variable's address with `&`, so a function could change `num` too. JavaScript decides for you: numbers, strings and booleans are copied, and objects and arrays are shared by address. Swift draws the same line between structs (copied) and classes (shared). That's the next concept, **2.3 value vs reference types**.",
+   "takeaway": "An object variable holds a heap address, so passing it shares the object; a number is copied, so the caller's number can't change.",
+   "recall": {
+    "q": "Why can modify(obj, num) change obj.name but not num?",
+    "a": "obj holds the address of an object on the heap, so the function gets the same address and changes the same object. num's value is copied into the function's frame, so changing n changes only the copy."
+   },
+   "watch": [
+    {
+     "t": "Node · Learning C - Memory Allocation",
+     "url": "https://www.udemy.com/course/understanding-nodejs-core-concepts/learn/lecture/42335698"
+    }
+   ]
+  },
+  {
+   "id": "b3-stk-11",
+   "unit": "stack",
+   "type": "hood",
+   "title": "A program's memory layout",
+   "body": "Each running program gets its own range of addresses, laid out roughly like this:\n\n```\nhigh ┌────────────┐\n     │ stack ↓    │ 0x7ffc…72f8\n     │            │\n     │  (free)    │\n     │            │\n     │ heap ↑     │ 0x556f…d2a0\n     ├────────────┤\n     │ globals    │\n     │ code       │\nlow  └────────────┘\n```\n\nThe two addresses (shortened) are real, from one run of a small C program: a local variable on the stack, and a block from `malloc` on the heap.\n\n- **Code:** the program's machine instructions (3.1).\n- **Globals:** variables that exist for the whole run.\n- **Heap:** starts above them and **grows upwards** as blocks are handed out.\n- **Stack:** starts near the top and **grows downwards** with each call.\n\nGrowing towards each other from opposite ends lets both use the free space in between, without anyone deciding the split in advance. Diagrams are often drawn upside down (the CS50 video draws it the other way up); the idea is the same.\n\nTwo more details:\n\n- The **stack pointer** register always holds the address of the stack's top. That's why the stack is so fast.\n- Over time the heap gets gaps: a freed block in the middle may be too small for the next request. That's called **fragmentation**, and it's part of why `malloc` takes longer than pushing a frame.\n\nEach thread of a program gets its own stack, but all threads share one heap.",
+   "takeaway": "A process's memory holds code, globals, a heap growing up and a stack growing down from high addresses; the stack pointer register tracks the top.",
+   "recall": {
+    "q": "Which way do the stack and heap grow, and why are they placed at opposite ends?",
+    "a": "The stack grows down from high addresses and the heap grows up from low ones, so both can grow into the free space between them."
+   }
+  },
+  {
+   "id": "b3-stk-12",
+   "unit": "stack",
+   "type": "quiz",
+   "title": "Loop or recursion?",
+   "body": "One program has a `while (true)` loop that never ends. Another has a function that calls itself forever. What happens to each?",
+   "options": [
+    "Both crash with a stack overflow",
+    "Both hang forever",
+    "The loop hangs; the recursion crashes when the stack fills",
+    "The loop crashes; the recursion hangs"
+   ],
+   "answer": 2,
+   "explain": "A loop runs inside one frame and reuses it, so it can spin forever without using more memory: it hangs. Every recursive call pushes another frame that never gets popped, so the small, fixed stack fills up and the program crashes (a RangeError in Node, EXC_BAD_ACCESS in Swift)."
+  },
+  {
+   "id": "b3-stk-13",
+   "unit": "stack",
+   "type": "bridge",
+   "title": "Connect it: stack and heap everywhere",
+   "body": "You've met both already:\n\n- **Stack Overflow**, the website, is named after the crash.\n- Every **Swift class instance** and every **JavaScript object** you've made lives on the heap; the variable holding it keeps only its address.\n- **Node Buffers** are heap blocks from `malloc`.\n- **EXC_BAD_ACCESS** on runaway recursion is the stack running out.\n\nTwo things to unlearn:\n\n- “Numbers go on the stack and objects on the heap.” Roughly true, but the compiler or engine decides, and it can move things. A Swift struct can end up on the heap, and V8 can keep a short-lived object off it.\n- The **call stack** and the **stack data structure** (6.6) share a name and the last-in-first-out rule, but they're different things: one is how your program runs, the other is something you build.\n\nWhere this leads:\n\n- **2.3 Value vs reference types:** copied vs shared, from the `modify` puzzle.\n- **2.5 ARC** and **2.6 garbage collection:** the two automatic heap cleaners.\n- **3.4 Functions, scope and closures** and **6.5 recursion**, both built on frames.",
+   "takeaway": "The stack and heap explain Stack Overflow, objects held by address, Buffers and EXC_BAD_ACCESS; next, value vs reference types."
+  },
+  {
+   "id": "b3-ex-108",
+   "unit": "stack",
+   "type": "ex",
+   "title": "How deep can you go?",
+   "ex": {
+    "key": "PROB-108",
+    "format": "problem",
+    "where": "VS Code · Node (or a Swift playground)",
+    "time": "25 min",
+    "context": "Purpose: feel the stack's limit for yourself, and learn the standard fix, turning recursion into a loop.",
+    "task": "Write a recursive `sum(n)` that adds the numbers from 1 to n. Then find the largest n it handles on your Mac before it throws. Finally, write `sumLoop(n)` with a loop that handles a million easily.",
+    "examples": "sum(5)            // 15\nsum(100)          // 5050\nsumLoop(1000000)\n// 500000500000",
+    "constraints": [
+     "sum must call itself; no loops inside it",
+     "Find the limit with code, not by hand: try bigger and bigger n inside try/catch",
+     "sumLoop must give the same answers as sum wherever sum works"
+    ],
+    "think": [
+     "Each frame here is small. What would happen to the limit if each call also made a big local array?",
+     "Why does the loop need no extra memory as n grows?",
+     "Is there a formula that needs neither?"
+    ],
+    "hints": [
+     "Start at n = 1000 and double it until you catch a RangeError, then search between the last two values.",
+     "The formula: n × (n + 1) / 2."
+    ],
+    "stretch": "Do the same in a Swift playground and read the crash. Then run `node --stack-size=2000 file.js` and see how the limit changes.",
+    "link": "https://www.udemy.com/course/understanding-nodejs-core-concepts/learn/lecture/42335698"
+   },
+   "source": "Node.js course · Learning C - Memory Allocation"
   }
  ]
 }
