@@ -162,7 +162,7 @@
    "unit": "float",
    "type": "concept",
    "title": "In practice: money is never a float",
-   "body": "For most things (distances, BMI, animation speeds) a Double's 16 digits are far more than enough. Money is different: people expect every paisa to add up exactly, every time.\n\n**Rule 1: store money as whole numbers of the smallest unit.** ৳120.50 becomes 12050 paisa. Whole numbers below 2⁵³ are exact, so adding and subtracting never drift.\n\n**Rule 2: or use a decimal type.** Swift has `Decimal`, which stores base-10 digits, so 0.1 really is 0.1. Build it from a string or whole numbers, not from a Double literal (that would copy the Double's error in).\n\n**Rule 3: round only when you show the number,** never while you're still calculating.\n\n```\n// JavaScript: whole paisa\nconst price = 12050; // ৳120.50\nconst total = price * 3;\n// 36150, exact\n(total / 100).toFixed(2)\n// \"361.50\", for display only\n\n// Swift: Decimal from strings\nlet a = Decimal(string: \"0.1\")!\nlet b = Decimal(string: \"0.2\")!\na + b == Decimal(string: \"0.3\")!\n// true\n\n// Swift: round for display\nlet bmi = 19.444444\nString(format: \"%.1f\", bmi)\n// \"19.4\"\n```\n\nThe last line of the code is how BMI Calculator (the slider app) shows your result with one decimal: the Double stays full-precision, and only the text is rounded.",
+   "body": "For most things (distances, BMI, animation speeds) a Double's 16 digits are far more than enough. Money is different: people expect every paisa to add up exactly, every time.\n\n**Rule 1: store money as whole numbers of the smallest unit.** ৳120.50 becomes 12050 paisa. Whole numbers below 2⁵³ are exact, so adding and subtracting never drift.\n\n**Rule 2: or use a decimal type.** Swift has `Decimal`, which stores base-10 digits, so 0.1 really is 0.1. Build it from a string or whole numbers, not from a Double literal (that would copy the Double's error in).\n\n**Rule 3: round only when you show the number,** never while you're still calculating.\n\n```\n// JavaScript: whole paisa\nconst price = 12050; // ৳120.50\nconst total = price * 3;\n// 36150, exact\n(total / 100).toFixed(2)\n// \"361.50\", for display only\n\n// Swift: Decimal from strings\nlet a = Decimal(string: \"0.1\")!\nlet b = Decimal(string: \"0.2\")!\na + b == Decimal(string: \"0.3\")!\n// true\n\n// Swift: round for display\nlet bmi = 19.444444\nString(format: \"%.1f\", bmi)\n// \"19.4\"\n```\n\nThe last lines are how BMI Calculator (the slider app) shows numbers: the value keeps all its digits, and only the text is rounded. `\"%.2f\"` means two decimal places, `\"%.0f\"` none.\n\nThe slider lecture also shows a second way to drop the decimals, `Int(sender.value)`. They look the same but aren't: `\"%.0f\"` **rounds** (72.7 → \"73\"), while `Int(...)` **cuts off** (72.7 → 72). For showing a weight that's a small difference. Inside a calculation repeated thousands of times, cutting off is exactly the Vancouver mistake.",
    "takeaway": "Keep money in whole paisa or use Decimal, and round only when displaying.",
    "recall": {
     "q": "How should an app store a price like ৳120.50?",
@@ -171,8 +171,8 @@
    "important": true,
    "watch": [
     {
-     "t": "iOS · Using the UISliders to Calculate the BMI",
-     "url": "https://www.udemy.com/course/ios-13-app-development-bootcamp/learn/lecture/16253378"
+     "t": "iOS · Learn How to Use a UISlider",
+     "url": "https://www.udemy.com/course/ios-13-app-development-bootcamp/learn/lecture/16253374"
     }
    ]
   },
