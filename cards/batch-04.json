@@ -1,0 +1,473 @@
+{
+ "batch": 4,
+ "title": "Functions, scope and closures",
+ "units": [
+  {
+   "id": "fn",
+   "concept": "3.4",
+   "title": "Functions, scope and closures"
+  }
+ ],
+ "cards": [
+  {
+   "id": "b4-fn-01",
+   "unit": "fn",
+   "type": "hook",
+   "title": "Seven keys, one bug",
+   "body": "You tap D on a seven-key iPhone xylophone and hear C. You copied the C handler six times and missed one filename. Now an audio fix means editing seven places.\n\nCircle the one thing that changes between taps. It’s the note. Put the playback steps in one function and pass that note in.",
+   "takeaway": "A function gives repeated work a single home. Its inputs describe what varies.",
+   "watch": [
+    {
+     "t": "iOS · Xylophone",
+     "url": "https://www.udemy.com/course/ios-13-app-development-bootcamp/learn/lecture/16252724"
+    },
+    {
+     "t": "iOS · Project setup",
+     "url": "https://www.udemy.com/course/ios-13-app-development-bootcamp/learn/lecture/16252728"
+    }
+   ],
+   "source": "iOS"
+  },
+  {
+   "id": "b4-fn-02",
+   "unit": "fn",
+   "type": "concept",
+   "title": "Make the first tap visible",
+   "body": "Clone the starter project in Xcode. Open Main.storyboard beside ViewController.swift in the Assistant. Control-drag the C key into the controller and create a Touch Up Inside action with a UIButton sender.\n\nStart with a print. If tapping C produces no line, check the connection before touching audio. Connect the other keys to the same action and check that each reports its own title.",
+   "takeaway": "The sender tells a shared action which control fired.",
+   "watch": [
+    {
+     "t": "iOS · Project setup",
+     "url": "https://www.udemy.com/course/ios-13-app-development-bootcamp/learn/lecture/16252728"
+    },
+    {
+     "t": "iOS · Playing notes",
+     "url": "https://www.udemy.com/course/ios-13-app-development-bootcamp/learn/lecture/16252744"
+    }
+   ],
+   "source": "iOS",
+   "code": "@IBAction func tapped(_ sender: UIButton) {\n    print(sender.currentTitle ?? \"untitled\")\n}"
+  },
+  {
+   "id": "b4-fn-03",
+   "unit": "fn",
+   "type": "concept",
+   "title": "How would you find an unfamiliar API?",
+   "body": "1. Search for a tiny goal, such as “Swift play bundled WAV iOS”.\n\n2. Compare Stack Overflow answers for the same platform and Swift version.\n\n3. Try one note in isolation.\n\n4. Option-click unfamiliar names in Xcode. Check Apple’s initializer, errors and return values.\n\n5. Adapt the working sample. Replace the fixed filename with an input. Test a missing file too.",
+   "takeaway": "Reduce the problem, find a candidate, test it, read its contract and adapt it.",
+   "watch": [
+    {
+     "t": "iOS · Five steps",
+     "url": "https://www.udemy.com/course/ios-13-app-development-bootcamp/learn/lecture/16252730"
+    },
+    {
+     "t": "Apple · Audio player",
+     "url": "https://developer.apple.com/documentation/AVFAudio/AVAudioPlayer"
+    }
+   ],
+   "source": "iOS · Apple"
+  },
+  {
+   "id": "b4-fn-04",
+   "unit": "fn",
+   "type": "concept",
+   "title": "A name you can call",
+   "body": "A declaration teaches Swift a sequence of steps. It runs zero times until something calls it. Read the last two lines aloud. The first stores a function value. The second runs it.\n\nA function with no useful output returns Void. Printing a word changes the console, but the caller receives no string to reuse.",
+   "takeaway": "Parentheses call the function. Its bare name can be passed around as a value.",
+   "watch": [
+    {
+     "t": "iOS · Scope",
+     "url": "https://www.udemy.com/course/ios-13-app-development-bootcamp/learn/lecture/16252732"
+    },
+    {
+     "t": "Swift · Functions",
+     "url": "https://docs.swift.org/swift-book/documentation/the-swift-programming-language/functions/"
+    }
+   ],
+   "source": "iOS · Swift",
+   "important": true,
+   "recall": {
+    "q": "How do chime and chime() differ?",
+    "a": "Parentheses call the function. Its bare name can be passed around as a value."
+   },
+   "code": "func chime() { print(\"ding\") }\nlet later = chime\nlater()  // ding"
+  },
+  {
+   "id": "b4-fn-05",
+   "unit": "fn",
+   "type": "concept",
+   "title": "Two locals can share a name",
+   "body": "Inside rehearsal, the nearest declaration wins. The inner note shadows the outer one without changing it. A nested function can see its enclosing scope, but code outside rehearsal cannot call echo directly.\n\nDraw boxes around each pair of braces. Start at the use of a name and look outward through the enclosing boxes.",
+   "takeaway": "Lexical scope depends on where the code was written. Each call has its own locals.",
+   "watch": [
+    {
+     "t": "iOS · Scope",
+     "url": "https://www.udemy.com/course/ios-13-app-development-bootcamp/learn/lecture/16252732"
+    }
+   ],
+   "source": "iOS",
+   "important": true,
+   "recall": {
+    "q": "Where does a nested function look for a name?",
+    "a": "Lexical scope depends on where the code was written. Each call has its own locals."
+   },
+   "code": "let note = \"A\"\nfunc rehearsal() {\n    let note = \"E\"\n    func echo() { print(note) }\n    echo()\n}\nrehearsal()  // E\nprint(note)  // A"
+  },
+  {
+   "type": "ex",
+   "id": "b4-ex-ios-fn1",
+   "unit": "fn",
+   "title": "Functions · Part 1",
+   "ex": {
+    "key": "IOS-FN1",
+    "format": "udemy",
+    "where": "Mac",
+    "time": "10 min",
+    "task": "Open the linked Udemy activity in a wide desktop window. Use Open on the lesson page. Distinguish defining the function from calling it.",
+    "accept": [
+     "Run the course checks yourself, even if Udemy already shows completion.",
+     "Explain one failing attempt and the change that fixed it."
+    ],
+    "link": "https://www.udemy.com/course/ios-13-app-development-bootcamp/learn/lecture/22547450"
+   }
+  },
+  {
+   "id": "b4-fn-06",
+   "unit": "fn",
+   "type": "concept",
+   "title": "A slot and the value that fills it",
+   "body": "In the declaration, times is a parameter. In the call, 3 is the argument. Swift infers that taps is an Int from the literal. A parameter needs a declared type here because many callers may supply a value.\n\nTry changing 3 to \"3\". A string of digits still has type String. The compiler catches the mismatch before the loop runs.",
+   "takeaway": "A parameter describes an expected input. An argument supplies it.",
+   "watch": [
+    {
+     "t": "iOS · Inputs",
+     "url": "https://www.udemy.com/course/ios-13-app-development-bootcamp/learn/lecture/16252740"
+    },
+    {
+     "t": "Swift · Functions",
+     "url": "https://docs.swift.org/swift-book/documentation/the-swift-programming-language/functions/"
+    }
+   ],
+   "source": "iOS · Swift",
+   "code": "func beat(times: Int) {\n    for _ in 0..<max(0, times) { print(\"tap\") }\n}\nlet taps = 3\nbeat(times: taps)"
+  },
+  {
+   "type": "ex",
+   "id": "b4-ex-ios-ce5",
+   "unit": "fn",
+   "title": "Functions · Part 2",
+   "ex": {
+    "key": "IOS-CE5",
+    "format": "udemy",
+    "where": "Mac",
+    "time": "10 min",
+    "task": "Open the linked Udemy activity in a wide desktop window. Coding Exercise 5. Check the required argument labels and types against each call.",
+    "accept": [
+     "Run the course checks yourself, even if Udemy already shows completion.",
+     "Explain one failing attempt and the change that fixed it."
+    ],
+    "link": "https://www.udemy.com/course/ios-13-app-development-bootcamp/learn/quiz/5037428"
+   }
+  },
+  {
+   "id": "b4-fn-07",
+   "unit": "fn",
+   "type": "concept",
+   "title": "One tap, one resource",
+   "body": "For the seven-key instrument, read the tapped title with guard let. Pass it as playSound(soundName: note). A missing title must not crash the app.\n\nBundle.main looks inside the app’s packaged resources. A key labelled E needs E.wav with matching case and target membership. AVAudioSession handles audio policy. AVAudioPlayer handles playback. Keep the player on the controller so it survives the function call.",
+   "takeaway": "A resource lookup can fail. Keep the player alive for as long as playback needs it.",
+   "watch": [
+    {
+     "t": "iOS · Five steps",
+     "url": "https://www.udemy.com/course/ios-13-app-development-bootcamp/learn/lecture/16252730"
+    },
+    {
+     "t": "iOS · Playing notes",
+     "url": "https://www.udemy.com/course/ios-13-app-development-bootcamp/learn/lecture/16252744"
+    },
+    {
+     "t": "Apple · Audio player",
+     "url": "https://developer.apple.com/documentation/AVFAudio/AVAudioPlayer"
+    }
+   ],
+   "source": "iOS · Apple",
+   "code": "import AVFoundation\n// Inside the controller:\nvar player: AVAudioPlayer?\nfunc playSound(soundName: String) {\n    guard let url = Bundle.main.url(\n        forResource: soundName, withExtension: \"wav\"\n    ) else { print(\"Missing note\"); return }\n    do {\n        player = try AVAudioPlayer(contentsOf: url)\n        player?.play()\n    } catch { print(error) }\n}"
+  },
+  {
+   "id": "b4-fn-08",
+   "unit": "fn",
+   "type": "concept",
+   "title": "Read the call like a sentence",
+   "body": "In a weather app that displays a city’s forecast, show(weatherFor: \"Dhaka\") reads naturally. In the body you want a short local name, city. Swift puts the outside label first.\n\nBy default the parameter name serves both roles. An underscore removes the outside label. It leaves the local name available.",
+   "takeaway": "The argument label belongs to the call site. The parameter name belongs to the body.",
+   "watch": [
+    {
+     "t": "iOS · Labels",
+     "url": "https://www.udemy.com/course/ios-13-app-development-bootcamp/learn/lecture/16253698"
+    },
+    {
+     "t": "Swift · Functions",
+     "url": "https://docs.swift.org/swift-book/documentation/the-swift-programming-language/functions/"
+    }
+   ],
+   "source": "iOS · Swift",
+   "code": "func show(weatherFor city: String) {\n    print(city)\n}\nshow(weatherFor: \"Dhaka\")\nfunc logCity(_ city: String) { print(city) }\nlogCity(\"Dhaka\")"
+  },
+  {
+   "id": "b4-fn-09",
+   "unit": "fn",
+   "type": "concept",
+   "title": "Return the answer to the screen",
+   "body": "A quiz app asks a question and colors the tapped choice. Put the comparison in the model, let the controller ask for the result, and let the view display the color. This split is Model–View–Controller.\n\nThe arrow promises a Bool. The caller can use that value in a decision. A print alone would leave it with nothing to test.",
+   "takeaway": "Return sends a value to the caller and ends this invocation. Every reachable normal path must supply the promised value.",
+   "watch": [
+    {
+     "t": "iOS · Quiz model",
+     "url": "https://www.udemy.com/course/ios-13-app-development-bootcamp/learn/lecture/16252928"
+    },
+    {
+     "t": "iOS · Outputs",
+     "url": "https://www.udemy.com/course/ios-13-app-development-bootcamp/learn/lecture/16252934"
+    }
+   ],
+   "source": "iOS",
+   "code": "func matches(_ guess: Int, target: Int) -> Bool {\n    return guess == target\n}\nlet correct = matches(4, target: 6) // false"
+  },
+  {
+   "type": "ex",
+   "id": "b4-ex-ios-ce11",
+   "unit": "fn",
+   "title": "Functions · Part 3",
+   "ex": {
+    "key": "IOS-CE11",
+    "format": "udemy",
+    "where": "Mac",
+    "time": "10 min",
+    "task": "Open the linked Udemy activity in a wide desktop window. Coding Exercise 11. Trace a sample input to the required return value before running the checks.",
+    "accept": [
+     "Run the course checks yourself, even if Udemy already shows completion.",
+     "Explain one failing attempt and the change that fixed it."
+    ],
+    "link": "https://www.udemy.com/course/ios-13-app-development-bootcamp/learn/quiz/5037470"
+   }
+  },
+  {
+   "id": "b4-fn-10",
+   "unit": "fn",
+   "type": "quiz",
+   "title": "Which call compiles?",
+   "body": "Read the outside label of each input.",
+   "takeaway": "The call uses from and to. Only the body uses start and end.",
+   "code": "func move(from start: Int, to end: Int) -> Int {\n    return end - start\n}",
+   "options": [
+    "move(2, to: 7)",
+    "move(from: 2, end: 7)",
+    "move(from: 2, to: 7)"
+   ],
+   "answer": 2,
+   "explain": "The call uses from and to. Only the body uses start and end."
+  },
+  {
+   "id": "b4-fn-11",
+   "unit": "fn",
+   "type": "concept",
+   "title": "Send a function without running it",
+   "body": "A music app can choose the higher or lower of two notes for a melody. Let the caller supply that choice.\n\nRead (Int, Int) -> Int as “takes two integers and returns one integer”. Passing higher gives pick the rule. Writing higher(60, 67) would give it an integer instead. The inline closure below uses $0 and $1 for its two inputs.",
+   "takeaway": "A function type describes the inputs and output of the behavior a caller supplies.",
+   "watch": [
+    {
+     "t": "iOS · Closures",
+     "url": "https://www.udemy.com/course/ios-13-app-development-bootcamp/learn/lecture/16253680"
+    },
+    {
+     "t": "Swift · Functions",
+     "url": "https://docs.swift.org/swift-book/documentation/the-swift-programming-language/functions/"
+    }
+   ],
+   "source": "iOS · Swift",
+   "code": "func pick(_ rule: (Int, Int) -> Int) -> Int {\n    return rule(60, 67)\n}\nfunc higher(_ a: Int, _ b: Int) -> Int {\n    return max(a, b)\n}\nprint(pick(higher))  // 67\nprint(pick { min($0, $1) })  // 60"
+  },
+  {
+   "id": "b4-fn-12",
+   "unit": "fn",
+   "type": "concept",
+   "title": "Pass the rule to map",
+   "body": "Suppose three notes need to move up an octave. Add twelve semitones to each pitch. map calls your transformation once for each element and returns a new array in order.\n\nSwift infers the input type from the array. A single expression can return implicitly. The final closure can trail the call, and $0 means its first argument. Both lines produce [72, 76, 79].",
+   "takeaway": "A closure is callable code that can use its surrounding values. map accepts that code as an input.",
+   "watch": [
+    {
+     "t": "iOS · Closures",
+     "url": "https://www.udemy.com/course/ios-13-app-development-bootcamp/learn/lecture/16253680"
+    },
+    {
+     "t": "Swift · Closures",
+     "url": "https://docs.swift.org/latest/documentation/the-swift-programming-language/closures/"
+    }
+   ],
+   "source": "iOS · Swift",
+   "code": "let notes = [60, 64, 67]\nlet a = notes.map({ (p: Int) -> Int in return p + 12 })\nlet b = notes.map { $0 + 12 }"
+  },
+  {
+   "id": "b4-fn-13",
+   "unit": "fn",
+   "type": "hood",
+   "title": "A counter that outlives its call",
+   "body": "makeCounter returns a function. Each call to that returned function updates the same captured n. Calling makeCounter again creates a fresh n.\n\nThe original stack frame can disappear. The compiler keeps the captured storage alive as needed, often in a heap object. Retaining the whole stack would waste memory.",
+   "takeaway": "An escaping closure can preserve captured state after the creating call returns.",
+   "watch": [
+    {
+     "t": "Swift · Closures",
+     "url": "https://docs.swift.org/latest/documentation/the-swift-programming-language/closures/"
+    },
+    {
+     "t": "iOS · Closures",
+     "url": "https://www.udemy.com/course/ios-13-app-development-bootcamp/learn/lecture/16253680"
+    }
+   ],
+   "source": "Swift · iOS",
+   "important": true,
+   "recall": {
+    "q": "How can a local survive its stack frame?",
+    "a": "An escaping closure can preserve captured state after the creating call returns."
+   },
+   "code": "func makeCounter() -> () -> Int {\n    var n = 0\n    return { n += 1; return n }\n}\nlet a = makeCounter(), b = makeCounter()\nprint(a(), a(), a(), b()) // 1 2 3 1"
+  },
+  {
+   "id": "b4-fn-14",
+   "unit": "fn",
+   "type": "concept",
+   "title": "Copy a reference or make a counter?",
+   "body": "JavaScript uses the same idea. alias and a point to the same function, so the second call sees the first change. b is created by another call and has its own environment.\n\nThis is useful for keeping a count private. Nobody needs permission to change a global count whenever they like.",
+   "takeaway": "Two references to one closure can share state. Two factory calls create separate bindings.",
+   "watch": [
+    {
+     "t": "MDN · Closures",
+     "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Closures"
+    }
+   ],
+   "source": "MDN",
+   "code": "function makeCounter() {\n  let n = 0\n  return () => ++n\n}\nconst a = makeCounter(), alias = a\nconst b = makeCounter()\nconsole.log(a(), alias(), a(), b()) // 1 2 3 1"
+  },
+  {
+   "id": "b4-fn-15",
+   "unit": "fn",
+   "type": "quiz",
+   "title": "Three timers, one variable",
+   "body": "Assume this loop runs to completion before any timer fires. What prints?",
+   "takeaway": "var creates one shared binding. The loop ends with i equal to 3. Use let in the loop header for a separate binding per iteration.",
+   "code": "for (var i = 0; i < 3; i++) {\n  setTimeout(() => console.log(i), 0)\n}",
+   "options": [
+    "0 1 2",
+    "3 3 3",
+    "1 2 3"
+   ],
+   "answer": 1,
+   "explain": "var creates one shared binding. The loop ends with i equal to 3. Use let in the loop header for a separate binding per iteration."
+  },
+  {
+   "id": "b4-fn-16",
+   "unit": "fn",
+   "type": "concept",
+   "title": "Who changed the value?",
+   "body": "In testimony in Bookout v. Toyota, an expert discussed shared global variables in engine software. That testimony illustrates a debugging problem. A count of globals alone cannot establish what caused a crash.\n\nSuppose a timer and a button both write to a global volume. A log of just the final value cannot tell you which writer ran last. Give one component ownership and record changes there.",
+   "takeaway": "Narrowing the set of possible writers makes a state change easier to explain.",
+   "watch": [
+    {
+     "t": "Bookout · Testimony",
+     "url": "https://www.sensitiveresearch.com/Code/Toyota%20unintended-accelleration%20code%20debacle/BookoutvToyota-14oct2013.pdf#page=101"
+    },
+    {
+     "t": "MDN · Closures",
+     "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Closures"
+    }
+   ],
+   "source": "Bookout · MDN"
+  },
+  {
+   "id": "b4-fn-17",
+   "unit": "fn",
+   "type": "concept",
+   "title": "A timer that speeds up on the second tap",
+   "body": "An egg timer shows cooking progress. Tap soft, then hard. Now two timers might be updating one bar.\n\nReproduce the exact taps. State the expected result. Log each tick and its source. Test the theory by invalidating the old timer before starting a new one. Repeat the same taps and check the final alarm.\n\nReset the elapsed count, progress bar and label together. At 3 of 8 seconds, use Float(3) / 8 to get 0.375. Integer division would show zero.",
+   "takeaway": "A useful fix survives the original reproduction steps and a second run.",
+   "watch": [
+    {
+     "t": "iOS · Debugging",
+     "url": "https://www.udemy.com/course/ios-13-app-development-bootcamp/learn/lecture/16252848"
+    }
+   ],
+   "source": "iOS"
+  },
+  {
+   "id": "b4-fn-18",
+   "unit": "fn",
+   "type": "bridge",
+   "title": "Give the tapped key time to dim",
+   "body": "On a seven-key instrument, a tap should start sound and dim just that key. Sleeping inside the action would keep the UI thread busy before it can draw the change.\n\nQueue the reset on the main queue. The closure remembers sender. The requested delay is a minimum, so a busy queue can restore the key later.",
+   "takeaway": "A scheduled closure lets the current action return while retaining what the later work needs.",
+   "watch": [
+    {
+     "t": "iOS · Boss challenge",
+     "url": "https://www.udemy.com/course/ios-13-app-development-bootcamp/learn/lecture/16252746"
+    },
+    {
+     "t": "Swift · Closures",
+     "url": "https://docs.swift.org/latest/documentation/the-swift-programming-language/closures/"
+    }
+   ],
+   "source": "iOS · Swift",
+   "code": "sender.alpha = 0.5\nDispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {\n    sender.alpha = 1\n}"
+  },
+  {
+   "type": "ex",
+   "id": "b4-ex-ios-106",
+   "unit": "fn",
+   "title": "Build a seven-key Xylophone",
+   "ex": {
+    "key": "IOS-106",
+    "format": "ticket",
+    "where": "Mac",
+    "time": "45 min",
+    "task": "In Xcode, wire the seven keys to one action. Pass the title to playSound(soundName:). First test the delay with two console messages, then animate the pressed key.",
+    "accept": [
+     "Each key plays its matching WAV.",
+     "Only the tapped key dims to half opacity and returns after about 0.2 seconds.",
+     "A missing resource produces a diagnostic instead of a crash."
+    ],
+    "context": "Build a phone instrument that plays one note per tap.",
+    "stretch": [
+     "Tap the same key twice quickly. Prevent the first reset from ending the second highlight early."
+    ],
+    "link": "https://www.udemy.com/course/ios-13-app-development-bootcamp/learn/lecture/16252746"
+   }
+  },
+  {
+   "type": "ex",
+   "id": "b4-ex-prob-109",
+   "unit": "fn",
+   "title": "Run it once",
+   "ex": {
+    "key": "PROB-109",
+    "format": "problem",
+    "where": "Mac",
+    "time": "20 min",
+    "task": "Implement once(fn) in JavaScript. Return a wrapper that forwards its first arguments to fn, caches the result and returns it on every later call.",
+    "accept": [
+     "Count actual fn calls. Three wrapper calls must produce one invocation.",
+     "Separate wrappers have independent caches."
+    ],
+    "examples": "const twice = once(x => x * 2)\ntwice(0) → 0\ntwice(9) → 0",
+    "constraints": [
+     "fn is synchronous, never throws and does not re-enter the wrapper.",
+     "Results may include false, null or undefined. Use constant extra state."
+    ],
+    "hints": [
+     "Track whether a call happened separately from its result."
+    ],
+    "stretch": [
+     "Cache one result per input for a single-argument function."
+    ]
+   }
+  }
+ ]
+}
