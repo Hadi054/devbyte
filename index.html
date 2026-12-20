@@ -10,7 +10,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="claude:search" content="A phone-first learning feed that teaches software engineering one full-screen card at a time, swiped vertically like short videos. Cards explain concepts, under-the-hood details and gaps, ask quick quiz questions, and hand out coding exercises written as tickets or coding problems that are saved to a to-do list for later. A review card appears after every ten cards, and new cards pause while three exercises are waiting.">
+<meta name="claude:search" content="A phone-first learning feed that teaches software engineering one full-screen card at a time, swiped vertically like short videos. Cards explain concepts, under-the-hood details and gaps, ask quick quiz questions, and hand out coding exercises written as tickets or coding problems that are saved to a to-do list for later. A review card appears after every ten cards, and you can read in any order.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;800&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
@@ -74,7 +74,6 @@ pre.code{margin:0;padding:14px;border-radius:14px;background:#00000059;color:#e8
 .t-review{background:#1b1050}
 .t-ex{background:#070f26}
 .t-end{background:#e0115f}
-.t-block{background:#3d0a25}
 </style>
 <main id="feed" aria-live="polite"></main>
 
@@ -139,7 +138,6 @@ pre.code{margin:0;padding:14px;border-radius:14px;background:#00000059;color:#e8
 .later{background:#ffffff1f;color:#fff}
 .did{background:#e0115f;color:#fff}
 .status{font-weight:600;text-align:center;padding:12px;border-radius:14px;background:#ffffff14}
-.gate{font-size:14px;text-align:center;color:#c9d3f2}
 </style>
 
 <style>
@@ -177,7 +175,7 @@ pre.code{margin:0;padding:14px;border-radius:14px;background:#00000059;color:#e8
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetT">
   <div class="panel">
     <div class="hd"><h2 id="sheetT">To do on your Mac</h2><button class="x" id="closeSheet" aria-label="Close">✕</button></div>
-    <p class="sub">Exercises you saved for later. Three waiting pauses new cards, so clear one to keep going.</p>
+    <p class="sub">Exercises you saved for later. Keep reading and come back whenever you like.</p>
     <div id="pending"></div>
     <details class="item" id="doneWrap"><summary><b>Done</b><small id="doneN"></small></summary><div id="done" style="padding:0 14px 14px"></div></details>
     <div class="stats"><div><b id="sSeen">0</b><span>cards seen</span></div><div><b id="sDone">0</b><span>exercises done</span></div><div><b id="sQuiz">0%</b><span>quiz accuracy</span></div></div>
@@ -188,7 +186,7 @@ pre.code{margin:0;padding:14px;border-radius:14px;background:#00000059;color:#e8
 <div class="sheet" id="toc" role="dialog" aria-modal="true" aria-labelledby="tocT">
   <div class="panel">
     <div class="hd"><h2 id="tocT">Contents</h2><button class="x" id="closeToc" aria-label="Close">✕</button></div>
-    <p class="sub">Tap a card to jump back to it. Cards after an unfinished exercise stay locked until you save or finish it.</p>
+    <p class="sub">Tap any card to read it. Skipped cards stay unread.</p>
     <button class="resume" id="resume">Jump to where I left off</button>
     <div id="tocList"></div>
   </div>
@@ -196,7 +194,7 @@ pre.code{margin:0;padding:14px;border-radius:14px;background:#00000059;color:#e8
 
 <script>
 {
-const MAX_PENDING = 3, REVIEW_EVERY = 10, KEY = 'uth-progress-v1';
+const REVIEW_EVERY = 10, KEY = 'uth-progress-v1';
 const $ = s => document.querySelector(s);
 const feed = $('#feed');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -237,19 +235,16 @@ async function push(){
   if(again){ again = false; push(); }
 }
 
-const seenIdx = () => { let m = -1; cards.forEach((c,i)=>{ if(state.seen[c.id]) m = i; }); return m; };
 const pendingIds = () => Object.keys(state.ex).filter(id => state.ex[id].s==='later' && cards.some(c=>c.id===id));
 
 // Build the ordered list of things to show
 function plan(){
-  const out = []; const blocked = pendingIds().length >= MAX_PENDING; const maxSeen = seenIdx();
+  const out = [];
   let since = [];
   for(let i=0;i<cards.length;i++){
     const c = cards[i];
-    if(blocked && i > maxSeen){ out.push({key:'block', kind:'block'}); return out; }
     out.push({key:c.id, kind:'card', card:c, i});
     since.push(c);
-    if(c.type==='ex' && !state.ex[c.id]){ out.push({key:'gate-'+c.id, kind:'gate'}); return out; }
     if(since.filter(x=>x.type!=='review').length >= REVIEW_EVERY && i < cards.length-1){
       out.push({key:'rev-'+c.id, kind:'review', from:since.slice()}); since = [];
     }
@@ -320,15 +315,9 @@ function node(item){
     wire(el, c);
   } else if(item.kind==='review'){
     el.classList.add('t-review'); reviewSeq++; el.innerHTML = reviewHTML(item.from, 'Last '+item.from.filter(c=>c.type!=='review').length+' cards');
-  } else if(item.kind==='gate'){
-    el.style.display='none';
-  } else if(item.kind==='block'){
-    el.classList.add('t-block');
-    el.innerHTML = `<div class="in"><div class="kick"><span class="tag">Paused</span></div><h2>${pendingIds().length} exercises are waiting</h2><div class="body"><p>New cards are paused until you finish one on your Mac. Keep swiping for reviews of what you’ve already learned.</p></div><button class="did" style="min-height:52px;border:0;border-radius:14px" data-open>Open my To do list</button></div>`;
-    el.querySelector('[data-open]').onclick = openSheet;
   } else if(item.kind==='end'){
     el.classList.add('t-end');
-    el.innerHTML = `<div class="in"><div class="kick"><span class="tag">Batch complete</span></div><h2>You’ve seen every card so far</h2><div class="body"><p>The next batch is on its way. Until then, keep swiping for reviews.</p></div></div>`;
+    el.innerHTML = `<div class="in"><div class="kick"><span class="tag">End of feed</span></div><h2>You’ve reached the last card</h2><div class="body"><p>The next batch is on its way. Until then, keep swiping for reviews.</p></div></div>`;
   } else if(item.kind==='rand'){
     el.classList.add('t-review'); el.innerHTML = randomReview();
   }
@@ -373,11 +362,11 @@ function sync(restore){
   const want = plan();
   const have = [...feed.children];
   let k = 0;
-  while(k<have.length && k<want.length && have[k].dataset.key===want[k].key && want[k].kind!=='end' && want[k].kind!=='block') k++;
+  while(k<have.length && k<want.length && have[k].dataset.key===want[k].key && want[k].kind!=='end') k++;
   for(let j=have.length-1;j>=k;j--) have[j].remove();
   for(let j=k;j<want.length;j++) feed.appendChild(node(want[j]));
   const last = want[want.length-1];
-  if(last.kind==='end' || last.kind==='block') for(let r=0;r<2;r++) feed.appendChild(node({key:'rand-'+(randKey++), kind:'rand'}));
+  if(last.kind==='end') for(let r=0;r<2;r++) feed.appendChild(node({key:'rand-'+(randKey++), kind:'rand'}));
   observe();
   if(restore && state.pos){ const t = feed.querySelector(`[data-key="${CSS.escape(state.pos)}"]`); if(t) t.scrollIntoView({behavior:'instant', block:'start'}); }
   counts();
@@ -386,13 +375,13 @@ function sync(restore){
 let io;
 function observe(){
   if(!io) io = new IntersectionObserver(es=>es.forEach(e=>{
-    if(!e.isIntersecting) return;
+    if(!e.isIntersecting || e.intersectionRatio < 0.6) return;
     const el = e.target, id = el.dataset.id;
     if(id && !state.seen[id]){ state.seen[id] = Date.now(); }
     if(el.dataset.key && !el.dataset.key.startsWith('rand-')) state.pos = el.dataset.key;
     save(); counts();
     if(id){ const c = cards.find(x=>x.id===id); $('#unit').textContent = (units[c.unit]||{}).title || 'Under the Hood'; }
-    if(!el.nextElementSibling && (el.classList.contains('t-review')||el.classList.contains('t-end')||el.classList.contains('t-block')))
+    if(!el.nextElementSibling && (el.classList.contains('t-review')||el.classList.contains('t-end')))
       feed.appendChild(node({key:'rand-'+(randKey++), kind:'rand'})), io.observe(feed.lastElementChild);
   }), {root:feed, threshold:0.6});
   [...feed.children].forEach(c=>{ if(!c.dataset.obs){ c.dataset.obs=1; io.observe(c); } });
@@ -433,7 +422,6 @@ function jumpTo(key){
   if(t) t.scrollIntoView({behavior:'instant', block:'start'});
 }
 function openToc(){
-  const open = new Set([...feed.children].map(e=>e.dataset.key));
   const cur = state.pos && cards.find(c=>c.id===state.pos);
   $('#tocList').innerHTML = batches.map(b=>{
     const us = (b.units||[]).map(u=>{
@@ -441,9 +429,9 @@ function openToc(){
       const seen = cs.filter(c=>state.seen[c.id]).length;
       const here = cur && cur.unit===u.id;
       const items = cs.map(c=>{
-        const ok = open.has(c.id), ex = c.type==='ex' && state.ex[c.id];
-        const mark = !ok ? '🔒' : ex ? (ex.s==='done'?'✓ done':'saved for Mac') : state.seen[c.id] ? '✓' : '';
-        return `<li class="${cur&&cur.id===c.id?'here':''}"><button data-key="${esc(c.id)}" ${ok?'':'disabled'}><span class="ic" aria-hidden="true">${ICON[c.type]||'•'}</span><span class="t">${inline(c.title)}</span><span class="k">${mark}</span></button></li>`;
+        const ex = c.type==='ex' && state.ex[c.id];
+        const mark = ex ? (ex.s==='done'?'✓ done':'saved for Mac') : state.seen[c.id] ? '✓' : '';
+        return `<li class="${cur&&cur.id===c.id?'here':''}"><button data-key="${esc(c.id)}"><span class="ic" aria-hidden="true">${ICON[c.type]||'•'}</span><span class="t">${inline(c.title)}</span><span class="k">${mark}</span></button></li>`;
       }).join('');
       return `<details class="item chap" ${here?'open':''}><summary><b>${esc(u.title)}</b><small>${seen} / ${cs.length}</small></summary><ol>${items}</ol></details>`;
     }).join('');
@@ -457,9 +445,7 @@ $('#tocBtn').onclick = openToc;
 $('#closeToc').onclick = () => $('#toc').classList.remove('open');
 $('#toc').onclick = e => { if(e.target.id==='toc') $('#toc').classList.remove('open'); };
 $('#resume').onclick = () => {
-  const keys = [...feed.children].map(e=>e.dataset.key);
-  let best = null; cards.forEach(c=>{ if(state.seen[c.id] && keys.includes(c.id)) best = c.id; });
-  jumpTo(best || keys[0]);
+  jumpTo(state.pos || cards[0]?.id);
 };
 $('#closeSheet').onclick = () => $('#sheet').classList.remove('open');
 $('#sheet').onclick = e => { if(e.target.id==='sheet') $('#sheet').classList.remove('open'); };
